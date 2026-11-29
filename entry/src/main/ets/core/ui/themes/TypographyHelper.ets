@@ -133,82 +133,82 @@ export class TypographyHelper {
    */
   static init(): void {
     try {
-      const fonts: font.FontOptions[] = [
-        // ========================================================// LATIN// ========================================================
+      const fonts: font.FontOptions[] =
+        [// ========================================================// LATIN// ========================================================
 
-        {
-          familyName: 'Outfit', familySrc: $rawfile(FontPaths.OUTFIT)
-        }, {
-        familyName: 'Outfit-Bold', familySrc: $rawfile(FontPaths.OUTFIT_BOLD)
-      },
-
-        // ========================================================
-        // BENGALI
-        // ========================================================
-
-        {
-          familyName: 'NotoSansBengali', familySrc: $rawfile(FontPaths.NOTO_SANS_BENGALI)
+          {
+            familyName: 'Outfit', familySrc: $rawfile(FontPaths.OUTFIT)
+          }, {
+          familyName: 'Outfit-Bold', familySrc: $rawfile(FontPaths.OUTFIT_BOLD)
         },
 
-        // ========================================================
-        // CHINESE
-        // ========================================================
+          // ========================================================
+          // BENGALI
+          // ========================================================
 
-        {
-          familyName: 'NotoSansSC', familySrc: $rawfile(FontPaths.NOTO_SANS_SC)
-        },
+          {
+            familyName: 'NotoSansBengali', familySrc: $rawfile(FontPaths.NOTO_SANS_BENGALI)
+          },
 
-        // ========================================================
-        // URDU
-        // ========================================================
+          // ========================================================
+          // CHINESE
+          // ========================================================
 
-        {
-          familyName: 'NotoNastaliqUrdu', familySrc: $rawfile(FontPaths.NOTO_NASTALIQ_URDU)
-        },
+          {
+            familyName: 'NotoSansSC', familySrc: $rawfile(FontPaths.NOTO_SANS_SC)
+          },
 
-        {
-          familyName: 'JameelNoori', familySrc: $rawfile(FontPaths.JAMEEL_NOORI)
-        },
+          // ========================================================
+          // URDU
+          // ========================================================
 
-        // ========================================================
-        // ARABIC
-        // ========================================================
+          {
+            familyName: 'NotoNastaliqUrdu', familySrc: $rawfile(FontPaths.NOTO_NASTALIQ_URDU)
+          },
 
-        {
-          familyName: 'Amiri', familySrc: $rawfile(FontPaths.AMIRI)
-        },
+          {
+            familyName: 'JameelNoori', familySrc: $rawfile(FontPaths.JAMEEL_NOORI)
+          },
 
-        {
-          familyName: 'Amiri-Bold', familySrc: $rawfile(FontPaths.AMIRI_BOLD)
-        },
+          // ========================================================
+          // ARABIC
+          // ========================================================
 
-        {
-          familyName: 'AmiriQuran', familySrc: $rawfile(FontPaths.AMIRI_QURAN)
-        },
+          {
+            familyName: 'Amiri', familySrc: $rawfile(FontPaths.AMIRI)
+          },
 
-        {
-          familyName: 'ScheherazadeNew', familySrc: $rawfile(FontPaths.SCHEHERAZADE_NEW)
-        },
+          {
+            familyName: 'Amiri-Bold', familySrc: $rawfile(FontPaths.AMIRI_BOLD)
+          },
 
-        {
-          familyName: 'NotoNaskh', familySrc: $rawfile(FontPaths.NOTO_NASKH_ARABIC)
-        },
+          {
+            familyName: 'AmiriQuran', familySrc: $rawfile(FontPaths.AMIRI_QURAN)
+          },
 
-        {
-          familyName: 'HafsArabic', familySrc: $rawfile(FontPaths.HAFS_ARABIC)
-        },
+          {
+            familyName: 'ScheherazadeNew', familySrc: $rawfile(FontPaths.SCHEHERAZADE_NEW)
+          },
 
-        {
-          familyName: 'LPMQIsepMisbah', familySrc: $rawfile(FontPaths.LPMQ_ISEP_MISBAH)
-        },
+          {
+            familyName: 'NotoNaskh', familySrc: $rawfile(FontPaths.NOTO_NASKH_ARABIC)
+          },
 
-        {
-          familyName: 'KFGQPCWarsh', familySrc: $rawfile(FontPaths.KFGQPC_WARSH)
-        },
+          {
+            familyName: 'HafsArabic', familySrc: $rawfile(FontPaths.HAFS_ARABIC)
+          },
 
-        {
-          familyName: 'QPC_Hafs', familySrc: $rawfile(FontPaths.QPC_HAFS)
-        }]
+          {
+            familyName: 'LPMQIsepMisbah', familySrc: $rawfile(FontPaths.LPMQ_ISEP_MISBAH)
+          },
+
+          {
+            familyName: 'KFGQPCWarsh', familySrc: $rawfile(FontPaths.KFGQPC_WARSH)
+          },
+
+          {
+            familyName: 'QPC_Hafs', familySrc: $rawfile(FontPaths.QPC_HAFS)
+          }]
 
       fonts.forEach((fontOption: font.FontOptions) => {
         font.registerFont(fontOption)
@@ -344,10 +344,11 @@ export class TypographyHelper {
       if (activeScript === 'warsh') {
         return 'KFGQPCWarsh, AmiriQuran, sans-serif'
       }
-      if (activeScript === 'uthmani' || activeScript === 'qpc-hafs') {
+
+      if (activeScript === 'uthmani' || activeScript === 'qpc-hafs' || activeScript.length === 0) {
         return 'QPC_Hafs, AmiriQuran, sans-serif'
       }
-      return 'AmiriQuran, sans-serif'
+      return 'QPC_Hafs, AmiriQuran, sans-serif'
     }
 
     if (lang === 'ur') {

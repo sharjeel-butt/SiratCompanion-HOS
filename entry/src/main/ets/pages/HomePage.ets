@@ -2206,24 +2206,17 @@ export struct HomePage {
     })
     .borderRadius(6)
     .onClick(() => {
-      AppLogger.info('HomePage -> TasbihPage', `SEND prayer=${row.prayerId}`)
-      AppLogger.info('HomePage -> TasbihPage', `SEND tasbih=${row.tasbih.id}
-   prayer=${row.prayerId}`)
-      AppLogger.info('HomePage',
-        `BoundTasbihRow tapped: tasbih=${row.tasbih.id} prayer=${row.prayerId} dhikrIdx=${row.firstPendingDhikrIndex}`)
+
       AppStorage.setOrCreate('nav_target_tasbih', row.tasbih.id)
 
       const prayerId: string = row.prayerId
 
-      AppLogger.info('HomePage -> TasbihPage', `row.prayerId='${row.prayerId}'`)
 
-      AppLogger.info('HomePage -> TasbihPage', `prayerId variable='${prayerId}'`)
 
       AppStorage.setOrCreate('nav_target_prayer', prayerId)
 
       const storedPrayer: string = AppStorage.get<string>('nav_target_prayer') ?? ''
 
-      AppLogger.info('HomePage -> TasbihPage', `storedPrayer='${storedPrayer}'`)
 
       AppStorage.setOrCreate('nav_target_dhikr', row.firstPendingDhikrIndex)
 
@@ -4596,9 +4589,6 @@ export struct HomePage {
       if (sameLat && sameLng) {
         return
       }
-
-      AppLogger.info('HomePage',
-        `Silent location refresh: ${data.latitude.toFixed(4)}, ` + `${data.longitude.toFixed(4)} (${data.cityName})`)
 
       this.latitude = data.latitude
       this.longitude = data.longitude

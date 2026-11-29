@@ -23,7 +23,6 @@ import { BeadCanvasConfig, BeadRenderStyle, TasbihCanvasRenderer } from './Tasbi
 import { TasbihThemes } from './TasbihThemes'
 import { Breakpoints } from '../core/layout/Breakpoints'
 import { TypographyHelper } from '../core/ui/themes/TypographyHelper'
-import { AppLogger } from '../core/app/AppLogger'
 import { ThemeService } from '../core/ui/themes/ThemeService'
 import { AppThemeJson } from '../core/ui/themes/ThemeModels'
 
@@ -56,21 +55,12 @@ type TasbihSheet = 'none' | 'tasbihPicker' | 'dhikrPicker' | 'tasbihEditor' | 'd
 
 @Component
 export struct TasbihPage {
-  @StorageLink(STORAGE_KEY_THEME_MODE)
-  @Watch('onThemeModeChanged')
-  themeMode: string = ThemeMode.SYSTEM;
-  @StorageLink(STORAGE_KEY_LANGUAGE)
-  @Watch('onLanguageChanged')
-  appLanguage: string = 'en';
-  @StorageLink(STORAGE_KEY_APP_FOREGROUND_TICK)
-  @Watch('onAppForegrounded')
-  appForegroundTick: number = 0;
+  @StorageLink(STORAGE_KEY_THEME_MODE) @Watch('onThemeModeChanged') themeMode: string = ThemeMode.SYSTEM;
+  @StorageLink(STORAGE_KEY_LANGUAGE) @Watch('onLanguageChanged') appLanguage: string = 'en';
+  @StorageLink(STORAGE_KEY_APP_FOREGROUND_TICK) @Watch('onAppForegrounded') appForegroundTick: number = 0;
   @StorageLink('nav_target_nonce') @Watch('onNavTargetNonceChanged') navTargetNonce: string = '';
-  @StorageLink(STORAGE_KEY_BREAKPOINT)
-  breakpoint: string = 'sm';
-  @StorageLink(STORAGE_KEY_APP_THEME)
-  @Watch('onAppThemePresetChanged')
-  appThemePreset: string = '';
+  @StorageLink(STORAGE_KEY_BREAKPOINT) breakpoint: string = 'sm';
+  @StorageLink(STORAGE_KEY_APP_THEME) @Watch('onAppThemePresetChanged') appThemePreset: string = '';
   @State colors: ThemeColors = PageTheme.compute(ThemeMode.LIGHT);
   @State tasbihs: Tasbih[] = [];
   @State activeTasbihId: string = '';
@@ -156,8 +146,6 @@ export struct TasbihPage {
   }
 
   private async onNavTargetNonceChanged(): Promise<void> {
-    AppLogger.info('TasbihPage', 'onNavTargetNonceChanged fired')
-
     await this.reloadTasbihs(false)
   }
 
@@ -189,7 +177,6 @@ export struct TasbihPage {
   }
 
   onPageShow(): void {
-    AppLogger.info('TasbihPage', 'onPageShow')
     this.currentLanguage = this.appLanguage
     this.colors = PageTheme.compute(this.themeMode)
 
@@ -200,11 +187,9 @@ export struct TasbihPage {
 
   build() {
     Stack() {
-      Column().width('100%').height('100%')
-        .backgroundColor(this.colors.primaryGreen)
+      Column().width('100%').height('100%').backgroundColor(this.colors.primaryGreen)
 
-      Column() {
-        // if (deviceInfo.sdkApiVersion < 23) {
+      Column() { // if (deviceInfo.sdkApiVersion < 23) {
         //   Column().height(72)
         // }
 
@@ -213,8 +198,7 @@ export struct TasbihPage {
         // --- NEW: Prayer Selector ---
         // --- Prayer Selector ---
         if (this.getActiveTasbih()?.boundPrayerIds && this.getActiveTasbih()!.boundPrayerIds!.length > 0) {
-          Row({ space: 8 }) {
-            // USE THE SORTED ARRAY HERE
+          Row({ space: 8 }) { // USE THE SORTED ARRAY HERE
             ForEach(this.getSortedBoundPrayers(this.getActiveTasbih()!.boundPrayerIds!), (prayer: string) => {
               Row({ space: 4 }) {
                 Text(this.tr('prayer_' + prayer))
@@ -247,10 +231,7 @@ export struct TasbihPage {
                 this.selectPrayer(prayer)
               })
             })
-          }
-          .margin({ top: 8, bottom: 8 })
-          .padding({ left: 16, right: 16 })
-          .width('100%')
+          }.margin({ top: 8, bottom: 8 }).padding({ left: 16, right: 16 }).width('100%')
         }
 
         Row() {
@@ -290,10 +271,8 @@ export struct TasbihPage {
 
               Row({ space: 4 }) {
                 Image($r('app.media.ic_arrow_up')).width(18).height(18).fillColor(this.colors.textMuted).opacity(0.5)
-                Text(this.tr('flick_up_to_count')).fontSize(12).fontColor(this.colors.textMuted)
-                  .letterSpacing(1)
-              }
-              .margin({ top: 24 })
+                Text(this.tr('flick_up_to_count')).fontSize(12).fontColor(this.colors.textMuted).letterSpacing(1)
+              }.margin({ top: 24 })
 
               Text(this.tr('flick_hint')).fontSize(10).fontColor(this.colors.textMuted).opacity(0.7).margin({ top: 6 })
 
@@ -332,14 +311,11 @@ export struct TasbihPage {
                 .onClick(() => {
                   this.resetWholeTasbih()
                 })
-              }
-              .margin({ top: 20, bottom: 8 })
+              }.margin({ top: 20, bottom: 8 })
             } else {
               this.EmptyState()
             }
-          }.layoutWeight(1).height('100%')
-          .alignItems(HorizontalAlign.Start)
-          .padding({
+          }.layoutWeight(1).height('100%').alignItems(HorizontalAlign.Start).padding({
             left: this.isRtl() ? 8 : this.isTablet() ? 48 : 24,
             right: this.isRtl() ? (this.isTablet() ? 48 : 24) : 8,
             top: 16,
@@ -351,9 +327,7 @@ export struct TasbihPage {
           } else {
             this.BeadStringColumnCanvas()
           }
-        }.layoutWeight(1).width('100%')
-        .alignItems(VerticalAlign.Top)
-        .onTouch((event: TouchEvent) => {
+        }.layoutWeight(1).width('100%').alignItems(VerticalAlign.Top).onTouch((event: TouchEvent) => {
           this.handleSwipe(event)
         })
       }.width('100%').height('100%')
@@ -362,23 +336,19 @@ export struct TasbihPage {
     .height('100%')
     .backgroundColor(this.colors.primaryGreen)
     .direction(this.isRtl() ? Direction.Rtl : Direction.Ltr)
-    .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP])
-    // Single bindSheet for all four overlay types. Renders in the system
+    .expandSafeArea([SafeAreaType.SYSTEM],
+      [SafeAreaEdge.TOP]) // Single bindSheet for all four overlay types. Renders in the system
     // modal layer, above the native Tabs chrome — so the floating tab
     // bar cannot overlap any Tasbih dialog.
-    .bindSheet(
-      this.activeSheet !== 'none',
-      this.ActiveSheetContent(),
+    .bindSheet(this.activeSheet !== 'none', this.ActiveSheetContent(),
       MaterialHelper.buildSheetOptions(this.sheetHeight(), true, this.colors.cardDark, this.colors.overlayDim, () => {
         this.activeSheet = 'none'
-      })
-    )
+      }))
   }
 
   @Builder
   TopBar() {
-    Row() {
-      // Tasbih picker
+    Row() { // Tasbih picker
       Row({ space: 6 }) {
         Image($r('app.media.ic_nav_tasbih')).width(14).height(14).fillColor(this.colors.accentGold).flexShrink(0)
         Text(this.getActiveTasbih() ? this.getTasbihName(this.getActiveTasbih()) : this.tr('tab_tasbih'))
@@ -442,15 +412,12 @@ export struct TasbihPage {
       .onClick(() => {
         this.activeSheet = 'dhikrPicker'
       })
-    }
-    .width('100%')
-    .padding({
+    }.width('100%').padding({
       left: 16,
       right: 16,
       top: 8,
       bottom: 8
-    })
-    .alignItems(VerticalAlign.Center)
+    }).alignItems(VerticalAlign.Center)
   }
 
   @Builder
@@ -497,9 +464,7 @@ export struct TasbihPage {
   @Builder
   BeadStringColumnClassic() {
     Stack() {
-      Column().width(STRING_WIDTH).height('100%')
-        .backgroundColor(STRING_LINE_COLOR)
-        .borderRadius(STRING_WIDTH / 2)
+      Column().width(STRING_WIDTH).height('100%').backgroundColor(STRING_LINE_COLOR).borderRadius(STRING_WIDTH / 2)
 
       Column() {
         ForEach(this.beadView.topIds, (i: number) => {
@@ -515,8 +480,7 @@ export struct TasbihPage {
           .margin({ top: i === 0 ? 0 : BEAD_GAP })
           .translate({ y: -this.topShiftProgress * BEAD_STEP })
           .opacity(i === 0 && this.topShiftProgress > 0 ? 1 - this.topShiftProgress : 1)
-        }, (i: number) => `top-${i}-${this.activeThemePresetId}`
-        )
+        }, (i: number) => `top-${i}-${this.activeThemePresetId}`)
 
         if (this.topShiftActive) {
           Column() {
@@ -525,8 +489,7 @@ export struct TasbihPage {
             } else {
               this.Bead(TasbihThemes.getBeadColors(this.activeThemePresetId, PageTheme.isDarkFor(this.themeMode)).hi,
                 TasbihThemes.getBeadColors(this.activeThemePresetId, PageTheme.isDarkFor(this.themeMode)).base,
-                TasbihThemes.getBeadColors(this.activeThemePresetId, PageTheme.isDarkFor(this.themeMode)).lo
-              )
+                TasbihThemes.getBeadColors(this.activeThemePresetId, PageTheme.isDarkFor(this.themeMode)).lo)
             }
           }
           .margin({ top: BEAD_GAP })
@@ -546,45 +509,35 @@ export struct TasbihPage {
           }.margin({ top: i === 0 ? 0 : BEAD_GAP })
         }, (i: number) => `bottom-${i}`)
       }.width('100%').height('100%').alignItems(HorizontalAlign.Center)
-    }
-    .width(this.isTablet() ? 120 : 72)
-    .height('100%')
-    .padding({
+    }.width(this.isTablet() ? 120 : 72).height('100%').padding({
       top: BEAD_COLUMN_TOP_PADDING,
       bottom: 110,
       left: this.isRtl() ? (this.isTablet() ? 60 : 40) : 0,
       right: this.isRtl() ? 0 : this.isTablet() ? 60 : 40
-    })
-    .direction(Direction.Ltr)
+    }).direction(Direction.Ltr)
   }
 
   @Builder
   BeadStringColumnCanvas() {
     Stack() {
-      Canvas(this.ctx).width('100%').height('100%')
-        .onReady(() => {
-          this.canvasReady = true
+      Canvas(this.ctx).width('100%').height('100%').onReady(() => {
+        this.canvasReady = true
+        this.drawCanvasBeads()
+      }).onAreaChange((oldArea: Area, newArea: Area) => {
+        const w = parseFloat(String(newArea.width))
+        const h = parseFloat(String(newArea.height))
+        if (!isNaN(w) && w > 0 && h > 0) {
+          this.canvasWidth = w
+          this.canvasHeight = h
           this.drawCanvasBeads()
-        })
-        .onAreaChange((oldArea: Area, newArea: Area) => {
-          const w = parseFloat(String(newArea.width))
-          const h = parseFloat(String(newArea.height))
-          if (!isNaN(w) && w > 0 && h > 0) {
-            this.canvasWidth = w
-            this.canvasHeight = h
-            this.drawCanvasBeads()
-          }
-        })
-    }
-    .width(this.isTablet() ? 120 : 72)
-    .height('100%')
-    .padding({
+        }
+      })
+    }.width(this.isTablet() ? 120 : 72).height('100%').padding({
       top: BEAD_COLUMN_TOP_PADDING,
       bottom: 110,
       left: this.isRtl() ? (this.isTablet() ? 60 : 40) : 0,
       right: this.isRtl() ? 0 : this.isTablet() ? 60 : 40
-    })
-    .direction(Direction.Ltr)
+    }).direction(Direction.Ltr)
   }
 
   @Builder
@@ -598,8 +551,7 @@ export struct TasbihPage {
 
   @Builder
   TasbihPickerContent() {
-    Column() {
-      // Header band — title vertically and horizontally centred.
+    Column() { // Header band — title vertically and horizontally centred.
       Row() {
         Text(this.tr('my_tasbihs'))
           .fontSize(20)
@@ -615,11 +567,7 @@ export struct TasbihPage {
       .margin({ top: 4, bottom: 4 })
 
       // Divider under the title.
-      Divider()
-        .strokeWidth(1)
-        .color(this.colors.borderMedium)
-        .width('100%')
-        .margin({ bottom: 10 })
+      Divider().strokeWidth(1).color(this.colors.borderMedium).width('100%').margin({ bottom: 10 })
 
       Scroll() {
         Column() {
@@ -703,14 +651,8 @@ export struct TasbihPage {
               this.selectTasbih(t.id)
             })
           }, (t: Tasbih) => `${t.id}-${t.name}-${t.dhikrs.length}-${t.themePresetId ?? 'default'}`)
-        }
-        .width('100%')
-        .padding({ left: 8, right: 8, bottom: 8 })
-      }
-      .flexShrink(1)
-      .width('100%')
-      .scrollBar(BarState.Auto)
-      .edgeEffect(EdgeEffect.Spring)
+        }.width('100%').padding({ left: 8, right: 8, bottom: 8 })
+      }.flexShrink(1).width('100%').scrollBar(BarState.Auto).edgeEffect(EdgeEffect.Spring)
 
       Button(this.tr('new_tasbih_button'))
         .width('90%')
@@ -746,8 +688,7 @@ export struct TasbihPage {
 
   @Builder
   DhikrPickerContent() {
-    Column() {
-      // Header band — title vertically and horizontally centred.
+    Column() { // Header band — title vertically and horizontally centred.
       Row() {
         Text(this.tr('select_dhikr'))
           .fontSize(20)
@@ -763,103 +704,88 @@ export struct TasbihPage {
       .margin({ top: 4, bottom: 4 })
 
       // Divider under the title.
-      Divider()
-        .strokeWidth(1)
-        .color(this.colors.borderMedium)
-        .width('100%')
-        .margin({ bottom: 10 })
+      Divider().strokeWidth(1).color(this.colors.borderMedium).width('100%').margin({ bottom: 10 })
 
       Scroll() {
         Column() {
           if (this.getActiveTasbih() !== null) {
-            ForEach(this.getActiveTasbih()!.dhikrs,
-              (d: Dhikr, index: number) => {
-                Row({ space: 14 }) {
-                  // Radio Button
-                  Row() {
-                    if (index === this.activeDhikrIndex) {
-                      Row().width(10).height(10).borderRadius(5)
-                        .backgroundColor(this.colors.accentGold)
-                    }
+            ForEach(this.getActiveTasbih()!.dhikrs, (d: Dhikr, index: number) => {
+              Row({ space: 14 }) { // Radio Button
+                Row() {
+                  if (index === this.activeDhikrIndex) {
+                    Row().width(10).height(10).borderRadius(5).backgroundColor(this.colors.accentGold)
                   }
-                  .width(22)
-                  .height(22)
-                  .borderRadius(11)
-                  .border({
-                    width: index === this.activeDhikrIndex ? 2 : 1.5,
-                    color: index === this.activeDhikrIndex ? this.colors.accentGold : this.colors.borderStrong
-                  })
-                  .justifyContent(FlexAlign.Center)
-                  .alignItems(VerticalAlign.Center)
-                  .flexShrink(0)
-
-                  // Text Column (Using localized label)
-                  Column() {
-                    Text(this.getDhikrLabel(d))
-                      .fontSize(15)
-                      .fontColor(this.colors.textWhite)
-                      .fontWeight(FontWeight.Medium)
-                      .maxLines(1)
-                      .textOverflow({ overflow: TextOverflow.Ellipsis })
-                      .width('100%')
-                    Text(`${d.count} / ${d.target}`)
-                      .fontSize(11)
-                      .fontColor(this.colors.textMuted)
-                      .margin({ top: 2 })
-                      .width('100%')
-                  }
-                  .alignItems(HorizontalAlign.Start)
-                  .layoutWeight(1)
-
-                  // Edit Button
-                  Row() {
-                    Image($r('app.media.ic_edit')).width(16).height(16).fillColor(this.colors.accentGold)
-                  }
-                  .width(36)
-                  .height(36)
-                  .justifyContent(FlexAlign.Center)
-                  .alignItems(VerticalAlign.Center)
-                  .flexShrink(0)
-                  .onClick(() => {
-                    this.openEditDhikrEditor(d)
-                  })
-
-                  // Delete Button
-                  Row() {
-                    Image($r('app.media.ic_delete')).width(16).height(16).fillColor(this.colors.statusExpress)
-                  }
-                  .width(36)
-                  .height(36)
-                  .justifyContent(FlexAlign.Center)
-                  .alignItems(VerticalAlign.Center)
-                  .flexShrink(0)
-                  .onClick(() => {
-                    this.deleteDhikr(d.id)
-                  })
                 }
-                .width('100%')
-                .padding({
-                  top: 12,
-                  bottom: 12,
-                  left: this.isRtl() ? 8 : 16,
-                  right: this.isRtl() ? 16 : 8
+                .width(22)
+                .height(22)
+                .borderRadius(11)
+                .border({
+                  width: index === this.activeDhikrIndex ? 2 : 1.5,
+                  color: index === this.activeDhikrIndex ? this.colors.accentGold : this.colors.borderStrong
                 })
-                .backgroundColor(index === this.activeDhikrIndex ? this.colors.tintSoft : 'transparent')
-                .borderRadius(12)
-                .margin({ bottom: 4 })
+                .justifyContent(FlexAlign.Center)
+                .alignItems(VerticalAlign.Center)
+                .flexShrink(0)
+
+                // Text Column (Using localized label)
+                Column() {
+                  Text(this.getDhikrLabel(d))
+                    .fontSize(15)
+                    .fontColor(this.colors.textWhite)
+                    .fontWeight(FontWeight.Medium)
+                    .maxLines(1)
+                    .textOverflow({ overflow: TextOverflow.Ellipsis })
+                    .width('100%')
+                  Text(`${d.count} / ${d.target}`)
+                    .fontSize(11)
+                    .fontColor(this.colors.textMuted)
+                    .margin({ top: 2 })
+                    .width('100%')
+                }.alignItems(HorizontalAlign.Start).layoutWeight(1)
+
+                // Edit Button
+                Row() {
+                  Image($r('app.media.ic_edit')).width(16).height(16).fillColor(this.colors.accentGold)
+                }
+                .width(36)
+                .height(36)
+                .justifyContent(FlexAlign.Center)
+                .alignItems(VerticalAlign.Center)
+                .flexShrink(0)
                 .onClick(() => {
-                  this.selectDhikr(index)
+                  this.openEditDhikrEditor(d)
                 })
-              }, (d: Dhikr) => `${d.id}-${d.count}-${d.target}`)
+
+                // Delete Button
+                Row() {
+                  Image($r('app.media.ic_delete')).width(16).height(16).fillColor(this.colors.statusExpress)
+                }
+                .width(36)
+                .height(36)
+                .justifyContent(FlexAlign.Center)
+                .alignItems(VerticalAlign.Center)
+                .flexShrink(0)
+                .onClick(() => {
+                  this.deleteDhikr(d.id)
+                })
+              }
+              .width('100%')
+              .padding({
+                top: 12,
+                bottom: 12,
+                left: this.isRtl() ? 8 : 16,
+                right: this.isRtl() ? 16 : 8
+              })
+              .backgroundColor(index === this.activeDhikrIndex ? this.colors.tintSoft : 'transparent')
+              .borderRadius(12)
+              .margin({ bottom: 4 })
+              .onClick(() => {
+                this.selectDhikr(index)
+              })
+            }, (d: Dhikr) => `${d.id}-${d.count}-${d.target}`)
           }
-        }
-        .width('100%')
-        .padding({ left: 8, right: 8, bottom: 8 })
-      }
-      .layoutWeight(1)
-      .width('100%')
-      .scrollBar(BarState.Auto)
-      .edgeEffect(EdgeEffect.Spring)
+        }.width('100%').padding({ left: 8, right: 8, bottom: 8 })
+      }.layoutWeight(1).width('100%').scrollBar(BarState.Auto).edgeEffect(EdgeEffect.Spring)
 
       // Add Button
       Button(this.tr('add_dhikr_button'))
@@ -893,8 +819,7 @@ export struct TasbihPage {
 
   @Builder
   TasbihEditorContent() {
-    Column() {
-      // Header band — title vertically and horizontally centred.
+    Column() { // Header band — title vertically and horizontally centred.
       Row() {
         Text(this.editingTasbihId.length > 0 ? this.tr('edit_tasbih') : this.tr('new_tasbih'))
           .fontSize(20)
@@ -910,15 +835,10 @@ export struct TasbihPage {
       .margin({ top: 4, bottom: 4 })
 
       // Divider under the title.
-      Divider()
-        .strokeWidth(1)
-        .color(this.colors.borderMedium)
-        .width('100%')
-        .margin({ bottom: 10 })
+      Divider().strokeWidth(1).color(this.colors.borderMedium).width('100%').margin({ bottom: 10 })
 
       Scroll() {
-        Column() {
-          // --- Name Input ---
+        Column() { // --- Name Input ---
           Column() {
             Text(this.tr('tasbih_name'))
               .fontSize(12)
@@ -926,8 +846,7 @@ export struct TasbihPage {
               .width('100%')
               .margin({ bottom: 6 })
             TextInput({
-              text: this.formTasbihName,
-              placeholder: this.tr('tasbih_name_placeholder')
+              text: this.formTasbihName, placeholder: this.tr('tasbih_name_placeholder')
             })
               .type(InputType.Normal)
               .onChange((value: string) => {
@@ -946,9 +865,7 @@ export struct TasbihPage {
                 bottom: 10
               })
               .width('100%')
-          }
-          .width('100%')
-          .padding({
+          }.width('100%').padding({
             left: 20,
             right: 20,
             top: 0,
@@ -988,9 +905,7 @@ export struct TasbihPage {
                   })
               })
             }.width('100%')
-          }
-          .width('100%')
-          .padding({ left: 20, right: 20, bottom: 16 })
+          }.width('100%').padding({ left: 20, right: 20, bottom: 16 })
 
           // --- Theme Swatches ---
           Column() {
@@ -1003,31 +918,28 @@ export struct TasbihPage {
             Flex({
               wrap: FlexWrap.Wrap, justifyContent: FlexAlign.Start, alignItems: ItemAlign.Center
             }) {
-              ForEach(
-                ThemeService.getAllThemes(),
-                (theme: AppThemeJson) => {
-                  Stack() {
-                    Column()
-                      .width(36)
-                      .height(36)
-                      .borderRadius(18)
-                      .backgroundColor(theme.light.accent)
-                      .border({ width: 1, color: 'rgba(0,0,0,0.20)' })
-                      .shadow({
-                        radius: 3,
-                        color: 'rgba(0,0,0,0.35)',
-                        offsetX: 0,
-                        offsetY: 2
-                      })
+              ForEach(ThemeService.getAllThemes(), (theme: AppThemeJson) => {
+                Stack() {
+                  Column()
+                    .width(36)
+                    .height(36)
+                    .borderRadius(18)
+                    .backgroundColor(theme.light.accent)
+                    .border({ width: 1, color: 'rgba(0,0,0,0.20)' })
+                    .shadow({
+                      radius: 3,
+                      color: 'rgba(0,0,0,0.35)',
+                      offsetX: 0,
+                      offsetY: 2
+                    })
 
-                    if (theme.id === this.formThemePresetId) {
-                      Column().width(48).height(48).borderRadius(24).border({ width: 2, color: this.colors.accentGold })
-                    }
-                  }.width(52).height(52).margin({ right: 6, bottom: 6 }).onClick(() => {
-                    this.formThemePresetId = theme.id
-                  })
-                },
-                (preset: AppThemeJson) => `editor-${preset.id}-${preset.id === this.formThemePresetId ? 'sel' : 'un'}`)
+                  if (theme.id === this.formThemePresetId) {
+                    Column().width(48).height(48).borderRadius(24).border({ width: 2, color: this.colors.accentGold })
+                  }
+                }.width(52).height(52).margin({ right: 6, bottom: 6 }).onClick(() => {
+                  this.formThemePresetId = theme.id
+                })
+              }, (preset: AppThemeJson) => `editor-${preset.id}-${preset.id === this.formThemePresetId ? 'sel' : 'un'}`)
             }.width('100%')
           }.width('100%').padding({ left: 20, right: 20, bottom: 16 })
         }.width('100%')
@@ -1060,9 +972,7 @@ export struct TasbihPage {
           .onClick(() => {
             this.saveTasbih()
           })
-      }
-      .width('100%')
-      .padding({
+      }.width('100%').padding({
         left: 20,
         right: 20,
         top: 8,
@@ -1077,8 +987,7 @@ export struct TasbihPage {
 
   @Builder
   DhikrEditorContent() {
-    Column() {
-      // Header band — title vertically and horizontally centred.
+    Column() { // Header band — title vertically and horizontally centred.
       Row() {
         Text(this.editingDhikrId.length > 0 ? this.tr('edit_dhikr') : this.tr('new_dhikr'))
           .fontSize(20)
@@ -1094,11 +1003,7 @@ export struct TasbihPage {
       .margin({ top: 4, bottom: 4 })
 
       // Divider under the title.
-      Divider()
-        .strokeWidth(1)
-        .color(this.colors.borderMedium)
-        .width('100%')
-        .margin({ bottom: 10 })
+      Divider().strokeWidth(1).color(this.colors.borderMedium).width('100%').margin({ bottom: 10 })
 
       Scroll() {
         Column() {
@@ -1109,8 +1014,7 @@ export struct TasbihPage {
               .width('100%')
               .margin({ bottom: 6 })
             TextInput({
-              text: this.formDhikrArabic,
-              placeholder: 'سُبْحَانَ ٱللَّٰهِ'
+              text: this.formDhikrArabic, placeholder: 'سُبْحَانَ ٱللَّٰهِ'
             })
               .type(InputType.Normal)
               .onChange((value: string) => {
@@ -1138,8 +1042,7 @@ export struct TasbihPage {
               .width('100%')
               .margin({ bottom: 6 })
             TextInput({
-              text: this.formDhikrTranslit,
-              placeholder: this.tr('dhikr_transliteration_placeholder')
+              text: this.formDhikrTranslit, placeholder: this.tr('dhikr_transliteration_placeholder')
             })
               .type(InputType.Normal)
               .onChange((value: string) => {
@@ -1167,8 +1070,7 @@ export struct TasbihPage {
               .width('100%')
               .margin({ bottom: 6 })
             TextInput({
-              text: this.formDhikrTranslation,
-              placeholder: this.tr('dhikr_translation_placeholder')
+              text: this.formDhikrTranslation, placeholder: this.tr('dhikr_translation_placeholder')
             })
               .type(InputType.Normal)
               .onChange((value: string) => {
@@ -1215,19 +1117,13 @@ export struct TasbihPage {
               })
               .width('100%')
           }.width('100%').margin({ bottom: 8 })
-        }
-        .width('100%')
-        .padding({
+        }.width('100%').padding({
           left: 20,
           right: 20,
           top: 0,
           bottom: 8
         })
-      }
-      .flexShrink(1)
-      .width('100%')
-      .scrollBar(BarState.Auto)
-      .edgeEffect(EdgeEffect.Spring)
+      }.flexShrink(1).width('100%').scrollBar(BarState.Auto).edgeEffect(EdgeEffect.Spring)
 
       Row({ space: 8 }) {
         Button(this.tr('cancel'))
@@ -1251,9 +1147,7 @@ export struct TasbihPage {
           .onClick(() => {
             this.saveDhikr()
           })
-      }
-      .width('100%')
-      .padding({
+      }.width('100%').padding({
         left: 20,
         right: 20,
         top: 8,
@@ -1274,20 +1168,28 @@ export struct TasbihPage {
    *   exactly where they left off.
    */
   private async reloadTasbihs(resetToFirstPending: boolean = false): Promise<void> {
+
     const loaded = await TasbihStorage.load(TasbihManager.createDefaults())
+
     this.tasbihs = loaded.tasbihs
     this.activeTasbihId = loaded.activeTasbihId
     this.activeDhikrIndex = loaded.activeDhikrIndex
 
     const targetTasbih: string = AppStorage.get<string>('nav_target_tasbih') ?? ''
+
     if (targetTasbih.length > 0) {
-      // Nav target wins — caller knows the exact dhikr they want.
       const targetDhikr: number = AppStorage.get<number>('nav_target_dhikr') ?? 0
+
       const targetPrayer: string = AppStorage.get<string>('nav_target_prayer') ?? ''
-      const targetTasbih: string = AppStorage.get<string>('nav_target_tasbih') ?? ''
-      AppLogger.info('TasbihPage',
-        `reloadTasbihs: applying nav tasbih='${targetTasbih}' prayer='${targetPrayer}' dhikr=${targetDhikr}`)
+
+      // apply navigation target
       this.applyTasbihNavTarget(targetTasbih, targetDhikr, targetPrayer)
+
+      // clear consumed navigation state
+      AppStorage.setOrCreate('nav_target_tasbih', '')
+      AppStorage.setOrCreate('nav_target_prayer', '')
+      AppStorage.setOrCreate('nav_target_dhikr', 0)
+
       return
     }
 
@@ -1295,15 +1197,13 @@ export struct TasbihPage {
     this.ensureActivePrayer()
 
     if (resetToFirstPending) {
-      // The user opened the Tasbih tab fresh. Land on the first dhikr
-      // that isn't complete yet for today, not on whatever index the
-      // previous session happened to leave behind.
       const active = this.getActiveTasbih()
+
       const pendingIdx = TasbihManager.findFirstPendingDhikrIndex(active, this.activePrayerId)
+
       if (pendingIdx !== this.activeDhikrIndex) {
-        AppLogger.info('TasbihPage', `resetToFirstPending: ${this.activeDhikrIndex} -> ${pendingIdx}`)
+
         this.activeDhikrIndex = pendingIdx
-        // Persist so the reset survives across storage reads.
         this.persist()
       }
     }
@@ -1316,6 +1216,7 @@ export struct TasbihPage {
   // ============================================================
 
   private applyTasbihNavTarget(targetTasbih: string, targetDhikr: number, targetPrayer: string): void {
+
     this.activeTasbihId = targetTasbih
 
     const targetTasbihObj = TasbihManager.findTasbih(this.tasbihs, targetTasbih)
@@ -1327,25 +1228,16 @@ export struct TasbihPage {
     }
 
     if (targetPrayer.length > 0) {
-      // Set directly first so any later
-      // resolveActivePrayer() call sees
-      // a non-empty prayer.
-
-      this.activePrayerId = targetPrayer
 
       this.restorePrayerCount(targetPrayer)
-    } else {
-      const t = this.getActiveTasbih()
-      if (t && t.dhikrs.length > 0) {
-        this.activeDhikrIndex = Math.min(this.activeDhikrIndex, t.dhikrs.length - 1)
-      }
-      this.resolveActiveTheme()
-      this.ensureActivePrayer()
-      this.refreshBeadView()
     }
 
+    this.resolveActiveTheme()
+    this.ensureActivePrayer()
+    this.refreshBeadView()
+
     this.persist()
-    AppLogger.info('TasbihPage', `APPLY prayer=${targetPrayer}`)
+
   }
 
   private getSortedBoundPrayers(prayerIds: string[]): string[] {
@@ -1353,8 +1245,7 @@ export struct TasbihPage {
     return prayerIds.slice().sort((a, b) => order.indexOf(a) - order.indexOf(b))
   }
 
-  private resolveActivePrayer(): void {
-    // IMPORTANT:
+  private resolveActivePrayer(): void { // IMPORTANT:
     // If a prayer is already selected (for example
     // via Home -> Bound Tasbih navigation),
     // do not overwrite it.
@@ -1399,7 +1290,6 @@ export struct TasbihPage {
     if (this.activePrayerId !== '') {
       return
     }
-    AppLogger.info('TasbihPage', `resolveActivePrayer() active=${this.activePrayerId}`)
     this.resolveActivePrayer()
   }
 
@@ -1414,37 +1304,43 @@ export struct TasbihPage {
   // DHIKR PICKER SHEET
   // ============================================================
 
-  private restorePrayerCount(newPrayer: string): void {
-    const oldPrayer = this.activePrayerId
-    this.activePrayerId = newPrayer
+  private restorePrayerCount(newPrayer: string): void { // Already on this prayer.
+    if (this.activePrayerId === newPrayer) {
+      return
+    }
 
-    const t = this.getActiveTasbih()
-    if (t) {
+    const oldPrayer = this.activePrayerId
+
+    const activeTasbih = this.getActiveTasbih()
+
+    if (activeTasbih) {
       this.tasbihs = this.tasbihs.map((tas: Tasbih): Tasbih => {
-        if (tas.id !== t.id) {
+        if (tas.id !== activeTasbih.id) {
           return tas
         }
 
         const newDhikrs = tas.dhikrs.map((d: Dhikr): Dhikr => {
           const lc: Record<string, number> = {}
+
           if (d.liveCounts) {
             const keys = Object.keys(d.liveCounts)
+
             for (let i = 0; i < keys.length; i++) {
-              lc[keys[i]] = d.liveCounts[keys[i]]
+              const key = keys[i]
+              lc[key] = d.liveCounts[key]
             }
           }
 
-          // Save old prayer's count
-          if (oldPrayer && oldPrayer.length > 0) {
+          // Save the prayer we are leaving.
+          if (oldPrayer.length > 0) {
+
             lc[oldPrayer] = d.count
           }
 
-          // Restore new prayer's count
-          const newCount = lc[newPrayer] || 0
+          // Restore the prayer we are entering.
+          const restoredCount = lc[newPrayer] ?? 0
 
-          AppLogger.info('TasbihPage', `restorePrayerCount(${newPrayer})`)
-
-          const updatedDhikr: Dhikr = {
+          return {
             id: d.id,
             arabic: d.arabic,
             transliteration: d.transliteration,
@@ -1452,15 +1348,14 @@ export struct TasbihPage {
             transliterationKey: d.transliterationKey,
             translationKey: d.translationKey,
             target: d.target,
-            count: newCount,
+            count: restoredCount,
             lastCountDate: d.lastCountDate,
             dailyTotal: d.dailyTotal,
             liveCounts: lc
           }
-          return updatedDhikr
         })
 
-        const updatedTasbih: Tasbih = {
+        return {
           id: tas.id,
           name: tas.name,
           nameKey: tas.nameKey,
@@ -1472,12 +1367,13 @@ export struct TasbihPage {
           boundPrayerIds: tas.boundPrayerIds,
           prayerCompletions: tas.prayerCompletions
         }
-        return updatedTasbih
       })
     }
 
-    // Force index to be valid
+    this.activePrayerId = newPrayer
+
     const active = this.getActiveTasbih()
+
     if (active && active.dhikrs.length > 0) {
       this.activeDhikrIndex = Math.min(this.activeDhikrIndex, active.dhikrs.length - 1)
     } else {
@@ -1504,8 +1400,7 @@ export struct TasbihPage {
   // DHIKR EDITOR SHEET
   // ============================================================
 
-  private dhikrCountLabel(n: number): string {
-    // Arabic dual form ("ذكران") implies "two" and takes no numeral.
+  private dhikrCountLabel(n: number): string { // Arabic dual form ("ذكران") implies "two" and takes no numeral.
     if (this.currentLanguage === 'ar' && n === 2) {
       return this.tr('dhikr_count_dual')
     }
@@ -1835,8 +1730,7 @@ export struct TasbihPage {
       return
     }
 
-    if (isComplete && !hasNext) {
-      // 🚨 FIX: Check if ALL dhikrs are completed, not just the last one
+    if (isComplete && !hasNext) { // 🚨 FIX: Check if ALL dhikrs are completed, not just the last one
       let allCompleted = true
       if (tasbih) {
         for (const d of tasbih.dhikrs) {
@@ -1856,11 +1750,10 @@ export struct TasbihPage {
           })
 
         if (this.activePrayerId && tasbih) {
-          this.tasbihs = TasbihManager.markPrayerComplete(this.tasbihs, tasbih.id, this.activePrayerId,
-            TasbihManager.todayKey())
+          this.tasbihs =
+            TasbihManager.markPrayerComplete(this.tasbihs, tasbih.id, this.activePrayerId, TasbihManager.todayKey())
         }
-      } else {
-        // If they finished the last dhikr but missed earlier ones, just give a standard confirm haptic
+      } else { // If they finished the last dhikr but missed earlier ones, just give a standard confirm haptic
         HapticHelper.confirm()
       }
 
@@ -1923,10 +1816,8 @@ export struct TasbihPage {
       .showDialog({
         title: this.tr('reset_all_confirm_title'),
         message: this.tr('reset_all_confirm_message'),
-        buttons: [
-          { text: this.tr('cancel'), color: this.colors.dialogCancel },
-          { text: this.tr('reset'), color: this.colors.statusExpress }
-        ]
+        buttons: [{ text: this.tr('cancel'), color: this.colors.dialogCancel },
+          { text: this.tr('reset'), color: this.colors.statusExpress }]
       })
       .then((result: promptAction.ShowDialogSuccessResponse) => {
         if (result.index === 1) {
@@ -1946,8 +1837,7 @@ export struct TasbihPage {
       })
   }
 
-  private handleSwipe(event: TouchEvent): void {
-    // Guard: while a modal sheet is presented, do not treat drags as
+  private handleSwipe(event: TouchEvent): void { // Guard: while a modal sheet is presented, do not treat drags as
     // Tasbih swipes. The sheet is in the system modal layer, but on
     // some HOS builds the initial drag can still land on this Row.
     if (this.activeSheet !== 'none') {
