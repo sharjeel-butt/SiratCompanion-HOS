@@ -341,6 +341,7 @@ struct WizardPage {
                 .fontWeight(FontWeight.Bold)
                 .fontColor(this.colors.textWhite)
                 .width('100%')
+
               Text(opt.localizedName).fontSize(11).fontColor(this.colors.textMuted).margin({ top: 2 }).width('100%')
             }.alignItems(HorizontalAlign.Start).layoutWeight(1)
 
@@ -376,8 +377,7 @@ struct WizardPage {
           .onClick(() => {
             this.pickLanguage(opt.id)
           })
-        }, (opt: LanguageOption) => `lang-${opt.id}-${opt.id === this.selectedLanguage ? 'sel' :
-          'un'}-${this.currentLanguage}`)
+        }, (opt: LanguageOption): string => `wizard-language-${opt.id}`)
 
         // Supported Languages Hint
         Text(this.tr('lang_supported_hint'))
@@ -533,7 +533,7 @@ struct WizardPage {
           .onClick(() => {
             this.pickAppTheme(opt.id)
           })
-        }, (opt: ThemeOption) => `theme-${opt.id}-${opt.id === this.selectedTheme ? 'sel' : 'un'}`)
+        }, (opt: AppThemeJson): string => `wizard-theme-${opt.id}`)
       }.width('100%').padding({
         left: this.isTablet() ? 32 : 24, right: this.isTablet() ? 32 : 24, bottom: 24
       })
@@ -1007,7 +1007,7 @@ struct WizardPage {
       // List
       Scroll() {
         Column() {
-          ForEach(items, (item: PickerItem) => {
+          ForEach(items, (item: PickerItem, index: number) => {
             Row({ space: 14 }) {
               Row() {
                 if (item.selected) {
@@ -1045,7 +1045,7 @@ struct WizardPage {
             .onClick(() => {
               onSelect(item.id)
             })
-          }, (item: PickerItem) => item.id)
+          }, (item: PickerItem, index: number): string => `wizard-picker-${title}-${item.id}-${index}`)
         }.width('100%').padding({
           left: 8,
           right: 8,
@@ -1165,17 +1165,47 @@ struct WizardPage {
   }
 
   private getLanguageOptions(): LanguageOption[] {
+    const options: LanguageOption[] = []
+
     const system: LanguageOption = {
       id: 'system', nativeName: this.tr('lang_system'), localizedName: this.tr('lang_system_desc')
     }
 
-    const languages = LanguageService.getAllLanguages().map((lang): LanguageOption => {
-      return {
+    options.push(system)
+
+    const languages = LanguageService.getAllLanguages()
+
+    for (let i = 0; i < languages.length; i++) {
+      const lang = languages[i]
+
+      // `system` is already inserted explicitly above.
+      if (lang.id === 'system') {
+        continue
+      }
+
+      // Defensive deduplication in case LanguageService contains
+      // another duplicated language ID.
+      let alreadyAdded = false
+
+      for (let j = 0; j < options.length; j++) {
+        if (options[j].id === lang.id) {
+          alreadyAdded = true
+          break
+        }
+      }
+
+      if (alreadyAdded) {
+        continue
+      }
+
+      const option: LanguageOption = {
         id: lang.id, nativeName: lang.nativeName, localizedName: this.tr(lang.nameKey)
       }
-    })
 
-    return [system, ...languages]
+      options.push(option)
+    }
+
+    return options
   }
 
   private pickLanguage(id: string): void {

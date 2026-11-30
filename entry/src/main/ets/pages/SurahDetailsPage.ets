@@ -418,8 +418,7 @@ struct SurahDetailsPage {
   }
 
   private stripTrailingArabicNumber(text: string): string {
-    return text.replace(/[\u0660-\u0669]+$/,
-      '') // Remove Arabic numbers.replace(/[\r\n]+/g, ' ')         // Remove hidden newlines.replace(/\s+/g, ' ')             // Collapse multiple spaces.trim();
+    return text.replace(/[\u0660-\u0669]+$/g, '').replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim()
   }
 
   private toArabicNumerals(num: number): string {

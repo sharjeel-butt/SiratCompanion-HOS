@@ -2,7 +2,7 @@ import { relationalStore } from '@kit.ArkData'
 import { common } from '@kit.AbilityKit'
 import { fileIo as fs } from '@kit.CoreFileKit'
 import { util } from '@kit.ArkTS'
-import { zlib } from '@kit.BasicServicesKit' // Rule §C: Native modules imported at top
+import { zlib } from '@kit.BasicServicesKit'; // Rule §C: Native modules imported at top
 import { BilingualHadith, HadithDbRecord } from './HadithModels'
 import { AppLogger } from '../core/app/AppLogger'
 import { L } from '../i18n/LocalizationHelper'
@@ -58,8 +58,15 @@ export class HadithDbHelper {
           AppLogger.info('HadithDbHelper', `Extracting ${lang}.db.gz to sandbox...`)
         }
 
-        const rawfilePath = RawPaths.hadithDb(lang)
-        const tempGzPath = `${context.cacheDir}/${lang}.db.gz`
+        const rawfilePath: string = RawPaths.hadithDb(lang).trim()
+
+        if (rawfilePath.length === 0) {
+          throw new Error(`No bundled Hadith database path configured for language '${lang}'`)
+        }
+
+        const tempGzPath: string = `${context.cacheDir}/${lang}.db.gz`
+
+        AppLogger.info('HadithDbHelper', `Resolved Hadith rawfile: lang='${lang}', path='${rawfilePath}'`)
 
         try { // Clean any leftover temp file from a previous failed run.
           if (fs.accessSync(tmpPath)) {
@@ -71,6 +78,9 @@ export class HadithDbHelper {
 
           // 1. Copy .gz from rawfile to cacheDir
           const rawData: Uint8Array = await context.resourceManager.getRawFileContent(rawfilePath)
+          if (rawData.length === 0) {
+            throw new Error(`Bundled Hadith database is empty: '${rawfilePath}'`)
+          }
           const file: fs.File = fs.openSync(tempGzPath, fs.OpenMode.CREATE | fs.OpenMode.READ_WRITE | fs.OpenMode.TRUNC)
           const buffer = new ArrayBuffer(rawData.length)
           const view = new Uint8Array(buffer)

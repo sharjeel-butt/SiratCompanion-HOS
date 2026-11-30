@@ -131,62 +131,31 @@ export interface PrayerGroupData {
 export struct HomePage {
   @StorageLink(STORAGE_KEY_DUA_TRANSLATION_LANG) @Watch('onLanguageChanged') duaTransLang: string = 'default';
   @StorageLink(STORAGE_KEY_QURAN_TRANSLATION_LANG) @Watch('onTranslationChanged') quranTransLang: string = 'default';
-  @StorageLink(STORAGE_KEY_THEME_MODE)
-  @Watch('onThemeModeChanged')
-  themeMode: string = ThemeMode.SYSTEM;
-  @StorageLink(STORAGE_KEY_PRAYER_STATE_VERSION)
-  @Watch('onPrayerStateChanged')
-  prayerStateVersion: number = 0;
-  @StorageLink(STORAGE_KEY_HIJRI_CALENDAR_VERSION)
-  @Watch('onHijriCalendarVersionChanged')
-  calendarVersion: number = 0;
-  @StorageLink(STORAGE_KEY_CUSTOM_EVENTS_VERSION)
-  @Watch('onCustomEventsVersionChanged')
-  customEventsVersion: number = 0;
-  @StorageLink(STORAGE_KEY_LOCATION_VERSION)
-  @Watch('onLocationVersionChanged')
-  locationVersion: number = 0;
+  @StorageLink(STORAGE_KEY_THEME_MODE) @Watch('onThemeModeChanged') themeMode: string = ThemeMode.SYSTEM;
+  @StorageLink(STORAGE_KEY_PRAYER_STATE_VERSION) @Watch('onPrayerStateChanged') prayerStateVersion: number = 0;
+  @StorageLink(STORAGE_KEY_HIJRI_CALENDAR_VERSION) @Watch('onHijriCalendarVersionChanged') calendarVersion: number = 0;
+  @StorageLink(STORAGE_KEY_CUSTOM_EVENTS_VERSION) @Watch('onCustomEventsVersionChanged') customEventsVersion: number =
+    0;
+  @StorageLink(STORAGE_KEY_LOCATION_VERSION) @Watch('onLocationVersionChanged') locationVersion: number = 0;
   @StorageLink(STORAGE_KEY_EVENT_SETTINGS_VERSION)
   @Watch('onEventSettingsVersionChanged')
   eventSettingsVersion: number = 0;
-  @StorageLink(STORAGE_KEY_TASBIH_STATE_VERSION)
-  @Watch('onTasbihStateChanged')
-  tasbihStateVersion: number = 0;
-  @StorageLink(STORAGE_KEY_AUTO_SHOW_RAMADAN_VIEW)
-  @Watch('onAutoShowRamadanViewChanged')
-  autoShowRamadanView: boolean = true;
-  @StorageLink(STORAGE_KEY_LANGUAGE)
-  @Watch('onLanguageChanged')
-  appLanguage: string = 'en';
-  @StorageLink(STORAGE_KEY_APP_THEME)
-  @Watch('onAppThemePresetChanged')
-  appThemePreset: string = '';
-  @StorageLink(STORAGE_KEY_SHOW_ISLAMIC_EVENTS)
-  @Watch('onShowIslamicEventsChanged')
-  showIslamicEvents: boolean = true;
-  @StorageLink(STORAGE_KEY_CALC_SETTINGS_VERSION)
-  @Watch('onCalcSettingsChanged')
-  calcSettingsVersion: number = 0;
-  @StorageLink(STORAGE_KEY_HIJRI_OFFSET)
-  @Watch('onHijriOffsetChanged')
-  hijriOffset: number = 0;
-  @StorageLink(STORAGE_KEY_APP_FOREGROUND_TICK)
-  @Watch('onAppForegrounded')
-  appForegroundTick: number = 0;
-  @StorageLink(STORAGE_KEY_BREAKPOINT)
-  breakpoint: string = 'sm';
-  @StorageLink(STORAGE_KEY_TIME_FORMAT)
-  @Watch('onClockFormatChanged')
-  clockFormat: string = ClockFormat.SYSTEM;
-  @StorageLink(STORAGE_KEY_HIJRI_CALENDAR_TYPE)
-  @Watch('onHijriCalendarTypeChanged')
-  hijriCalendarType: string = HijriCalendarType.UMM_AL_QURA;
-  @StorageLink(STORAGE_KEY_RAMADAN_STATE_VERSION)
-  @Watch('onRamadanStateVersionChanged')
-  ramadanStateVersion: number = 0;
-  @StorageLink(STORAGE_KEY_TAB_REFRESH_TICK)
-  @Watch('onTabRefreshed')
-  tabRefreshTick: number = 0;
+  @StorageLink(STORAGE_KEY_TASBIH_STATE_VERSION) @Watch('onTasbihStateChanged') tasbihStateVersion: number = 0;
+  @StorageLink(STORAGE_KEY_AUTO_SHOW_RAMADAN_VIEW) @Watch('onAutoShowRamadanViewChanged') autoShowRamadanView: boolean =
+    true;
+  @StorageLink(STORAGE_KEY_LANGUAGE) @Watch('onLanguageChanged') appLanguage: string = 'en';
+  @StorageLink(STORAGE_KEY_APP_THEME) @Watch('onAppThemePresetChanged') appThemePreset: string = '';
+  @StorageLink(STORAGE_KEY_SHOW_ISLAMIC_EVENTS) @Watch('onShowIslamicEventsChanged') showIslamicEvents: boolean = true;
+  @StorageLink(STORAGE_KEY_CALC_SETTINGS_VERSION) @Watch('onCalcSettingsChanged') calcSettingsVersion: number = 0;
+  @StorageLink(STORAGE_KEY_HIJRI_OFFSET) @Watch('onHijriOffsetChanged') hijriOffset: number = 0;
+  @StorageLink(STORAGE_KEY_APP_FOREGROUND_TICK) @Watch('onAppForegrounded') appForegroundTick: number = 0;
+  @StorageLink(STORAGE_KEY_BREAKPOINT) breakpoint: string = 'sm';
+  @StorageLink(STORAGE_KEY_TIME_FORMAT) @Watch('onClockFormatChanged') clockFormat: string = ClockFormat.SYSTEM;
+  @StorageLink(STORAGE_KEY_HIJRI_CALENDAR_TYPE) @Watch('onHijriCalendarTypeChanged') hijriCalendarType: string =
+    HijriCalendarType.UMM_AL_QURA;
+  @StorageLink(STORAGE_KEY_RAMADAN_STATE_VERSION) @Watch('onRamadanStateVersionChanged') ramadanStateVersion: number =
+    0;
+  @StorageLink(STORAGE_KEY_TAB_REFRESH_TICK) @Watch('onTabRefreshed') tabRefreshTick: number = 0;
   @State colors: ThemeColors = PageTheme.compute(ThemeMode.LIGHT);
   @State currentLocation: string = 'Loading...';
   @State isLoadingLocation: boolean = true;
@@ -198,7 +167,6 @@ export struct HomePage {
   @State currentPrayerValidUntil: string = ''
   @State currentPrayerPreferredUntil: string = ''
   @State currentPrayerValidUntilTomorrow: boolean = false
-
   @State todayNextPrayerName: string = '—';
   @State private nextPrayerCountdown: string = '--:--:--';
   @State todayNextPrayerTime: string = '--:--';
@@ -438,13 +406,8 @@ export struct HomePage {
                     this.TodayOverviewSection()
                     this.WorshipSection()
                     this.InsightsSection()
-                  }
-                  .layoutWeight(1)
-                  .alignItems(HorizontalAlign.Start)
-                }
-                .width('100%')
-                .alignItems(VerticalAlign.Top)
-                .padding({ left: 24, right: 24 })
+                  }.layoutWeight(1).alignItems(HorizontalAlign.Start)
+                }.width('100%').alignItems(VerticalAlign.Top).padding({ left: 24, right: 24 })
               } else {
                 Column() {
                   if (new Date().getDay() === 5) {
@@ -460,9 +423,7 @@ export struct HomePage {
                   this.TodayOverviewSection()
                   this.WorshipSection()
                   this.InsightsSection()
-                }
-                .width('100%')
-                .padding({ left: 16, right: 16 })
+                }.width('100%').padding({ left: 16, right: 16 })
               }
 
               Column().height(140)
@@ -473,11 +434,7 @@ export struct HomePage {
           .scrollable(ScrollDirection.Vertical)
           .scrollBar(BarState.Auto)
           .edgeEffect(EdgeEffect.Spring)
-        }
-        .layoutWeight(1)
-        .width('100%')
-        .backgroundColor(this.colors.primaryGreen)
-        .onRefreshing(() => {
+        }.layoutWeight(1).width('100%').backgroundColor(this.colors.primaryGreen).onRefreshing(() => {
           this.handleRefresh()
         })
       }.width('100%').height('100%').backgroundColor(this.colors.primaryGreen)
@@ -542,29 +499,34 @@ export struct HomePage {
         })
 
         Row({ space: 10 }) {
-          this.WorshipMiniTile($r('app.media.ic_hadith_book'), this.tr('hadith_title'), () => {
+          this.WorshipMiniTile($r('app.media.ic_hadith_book'), 'hadith_title', (): void => {
             NavHelper.prepareForward()
-
             router.pushUrl({
               url: 'pages/HadithHomePage'
+            }).catch((e: Error) => {
+              console.error('Hadith navigation failed: ' + JSON.stringify(e))
             })
           })
 
-          this.WorshipMiniTile($r('app.media.ic_dua'), this.tr('rabbana_title'), () => {
+          this.WorshipMiniTile($r('app.media.ic_dua'), 'rabbana_title', (): void => {
             NavHelper.prepareForward()
 
             router.pushUrl({
               url: 'pages/QuranCollectionPage', params: {
-                collectionId: 'rabbana', title: L.get('rabbana_title', this.appLanguage)
+                collectionId: 'rabbana', title: this.tr('rabbana_title')
               }
+            }).catch((e: Error) => {
+              console.error('Rabbana navigation failed: ' + JSON.stringify(e))
             })
           })
 
-          this.WorshipMiniTile($r('app.media.ic_nav_mosque'), this.tr('mosque_finder_title'), () => {
+          this.WorshipMiniTile($r('app.media.ic_nav_mosque'), 'mosque_finder_title', (): void => {
             NavHelper.prepareForward()
 
             router.pushUrl({
               url: 'pages/MosqueFinderPage'
+            }).catch((e: Error) => {
+              console.error('Mosque finder navigation failed: ' + JSON.stringify(e))
             })
           })
         }.width('100%')
@@ -599,11 +561,20 @@ export struct HomePage {
   }
 
   @Builder
-  WorshipMiniTile(icon: Resource, title: string, onTap: () => void) {
+  WorshipMiniTile(icon: Resource, titleKey: string, onTap: () => void) {
     Column() {
       Image(icon).width(20).height(20).fillColor(this.colors.accentGold)
 
-      Text(title).fontSize(10).fontColor(this.colors.textWhite).textAlign(TextAlign.Center).margin({ top: 6 })
+      Text(this.tr(titleKey))
+        .fontSize(10)
+        .fontFamily(TypographyHelper.getFont(this.currentLanguage, false))
+        .fontColor(this.colors.textWhite)
+        .textAlign(TextAlign.Center)
+        .margin({ top: 6 })
+        .maxLines(2)
+        .textOverflow({
+          overflow: TextOverflow.Ellipsis
+        })
     }
     .layoutWeight(1)
     .height(80)
@@ -617,39 +588,44 @@ export struct HomePage {
   WorshipHubCard() {
     Column({ space: 10 }) {
       Row({ space: 10 }) {
-        this.WorshipHubTile($r('app.media.ic_quran'), this.tr('quran_full_title'), () => {
+        this.WorshipHubTile($r('app.media.ic_quran'), 'quran_full_title', (): void => {
           NavHelper.prepareForward()
-
           router.pushUrl({
             url: 'pages/QuranPage'
+          }).catch((e: Error) => {
+            console.error(JSON.stringify(e))
           })
         })
 
-        this.WorshipHubTile($r('app.media.ic_dua'), this.tr('home_duas_title'), () => {
+        this.WorshipHubTile($r('app.media.ic_dua'), 'home_duas_title', (): void => {
           NavHelper.prepareForward()
-
           router.pushUrl({
             url: 'pages/DuasPage'
+          }).catch((e: Error) => {
+            console.error(JSON.stringify(e))
           })
         })
       }
 
       Row({ space: 10 }) {
-        this.WorshipHubTile($r('app.media.ic_hadith_book'), this.tr('hadith_title'), () => {
+        this.WorshipHubTile($r('app.media.ic_hadith_book'), 'hadith_title', (): void => {
           NavHelper.prepareForward()
-
           router.pushUrl({
             url: 'pages/HadithHomePage'
+          }).catch((e: Error) => {
+            console.error(JSON.stringify(e))
           })
         })
 
-        this.WorshipHubTile($r('app.media.ic_dua'), this.tr('rabbana_title'), () => {
+        this.WorshipHubTile($r('app.media.ic_dua'), 'rabbana_title', (): void => {
           NavHelper.prepareForward()
 
           router.pushUrl({
             url: 'pages/QuranCollectionPage', params: {
-              collectionId: 'rabbana', title: L.get('rabbana_title', this.appLanguage)
+              collectionId: 'rabbana', title: this.tr('rabbana_title')
             }
+          }).catch((e: Error) => {
+            console.error(JSON.stringify(e))
           })
         })
       }
@@ -665,17 +641,21 @@ export struct HomePage {
   }
 
   @Builder
-  WorshipHubTile(icon: Resource, title: string, onTap: () => void) {
+  WorshipHubTile(icon: Resource, titleKey: string, onTap: () => void) {
     Column() {
       Image(icon).width(24).height(24).fillColor(this.colors.accentGold)
 
-      Text(title)
+      Text(this.tr(titleKey))
         .fontSize(12)
+        .fontFamily(TypographyHelper.getFont(this.currentLanguage, false))
         .fontWeight(FontWeight.Medium)
         .fontColor(this.colors.textWhite)
         .margin({ top: 8 })
         .textAlign(TextAlign.Center)
         .maxLines(2)
+        .textOverflow({
+          overflow: TextOverflow.Ellipsis
+        })
     }
     .layoutWeight(1)
     .height(95)
@@ -699,13 +679,11 @@ export struct HomePage {
             .layoutWeight(1)
 
           Row({ space: 2 }) {
-            Text(this.tr('view_all')).fontSize(11).fontColor(this.colors.accentGold)
-              .fontWeight(FontWeight.Medium)
+            Text(this.tr('view_all')).fontSize(11).fontColor(this.colors.accentGold).fontWeight(FontWeight.Medium)
             Image($r('app.media.ic_chevron_right')).width(12).height(12)
               .fillColor(this.colors.accentGold)
               .rotate({ angle: this.isRtl() ? 180 : 0 })
-          }
-          .onClick(() => {
+          }.onClick(() => {
             NavHelper.prepareForward()
             router.pushUrl({ url: 'pages/RecitationsPage' }).catch((e: Error) => console.error(JSON.stringify(e)))
           })
@@ -813,8 +791,7 @@ export struct HomePage {
   FullQuranAnchorCard() {
     Row() {
       Column() {
-        Image($r('app.media.ic_quran')).width(24).height(24)
-          .fillColor(this.colors.accentGold)
+        Image($r('app.media.ic_quran')).width(24).height(24).fillColor(this.colors.accentGold)
       }
       .width(44)
       .height(44)
@@ -858,8 +835,7 @@ export struct HomePage {
   RabbanaCard() {
     Row() {
       Column() {
-        Image($r('app.media.ic_dua')).width(24).height(24)
-          .fillColor(this.colors.accentGold)
+        Image($r('app.media.ic_dua')).width(24).height(24).fillColor(this.colors.accentGold)
       }
       .width(44)
       .height(44)
@@ -906,10 +882,7 @@ export struct HomePage {
   HadithAnchorCard() {
     Row() {
       Column() {
-        Image($r('app.media.ic_hadith_book'))
-          .width(24)
-          .height(24)
-          .fillColor(this.colors.accentGold)
+        Image($r('app.media.ic_hadith_book')).width(24).height(24).fillColor(this.colors.accentGold)
       }
       .width(44)
       .height(44)
@@ -947,12 +920,9 @@ export struct HomePage {
   @Builder
   PrayerPromptCard() {
     if (this.pendingPrayerPrompts.length > 0) {
-      Column() {
-        // Header
+      Column() { // Header
         Row({ space: 8 }) {
-          Image($r('app.media.ic_bell')).width(16).height(16)
-            .fillColor(this.colors.accentGold)
-            .flexShrink(0)
+          Image($r('app.media.ic_bell')).width(16).height(16).fillColor(this.colors.accentGold).flexShrink(0)
           Text(this.tr('prayer_prompt_title'))
             .fontSize(12)
             .fontColor(this.colors.textMuted)
@@ -1059,11 +1029,8 @@ export struct HomePage {
               .opacity(0.85)
               .margin({ left: this.isRtl() ? 0 : 4, right: this.isRtl() ? 4 : 0 })
               .rotate({ angle: this.isRtl() ? 180 : 0 })
-          }
-          .margin({ top: 2 })
-        }
-        .alignItems(HorizontalAlign.Start)
-        .layoutWeight(1)
+          }.margin({ top: 2 })
+        }.alignItems(HorizontalAlign.Start).layoutWeight(1)
 
         // Compact "Manage ›" hint in place of the old [Log] button
         Image($r('app.media.ic_chevron_right'))
@@ -1090,15 +1057,11 @@ export struct HomePage {
         offsetX: 0,
         offsetY: 2
       })
-      .margin({ bottom: 14 })
-      // Soft fade-in so the banner does not pop abruptly the
+      .margin({ bottom: 14 }) // Soft fade-in so the banner does not pop abruptly the
       // moment the Eid card disappears on Shawwal 4.
-      .transition(
-        TransitionEffect.OPACITY.animation({
-          duration: 400,
-          curve: Curve.EaseInOut
-        })
-      )
+      .transition(TransitionEffect.OPACITY.animation({
+        duration: 400, curve: Curve.EaseInOut
+      }))
       .onClick(() => {
         router.pushUrl({ url: 'pages/RamadanDetailsPage' })
           .catch((e: Error) => console.error('Navigation failed:', JSON.stringify(e)))
@@ -1108,8 +1071,7 @@ export struct HomePage {
 
   @Builder
   RamadanExportLayout() {
-    Column() {
-      // Header
+    Column() { // Header
       Row({ space: 12 }) { // <-- Replaced margin({ right: 12 })
         Image($r('app.media.foreground'))
           .syncLoad(true)
@@ -1134,16 +1096,12 @@ export struct HomePage {
           .fontSize(8)
           .fontColor(this.pdfColors.textMuted)
           .alignSelf(ItemAlign.Start)
-      }
-      .width('100%')
-      .padding({
+      }.width('100%').padding({
         top: 15,
         bottom: 10,
         left: 20,
         right: 20
-      })
-      .backgroundColor(this.pdfColors.cardDark)
-      .alignItems(VerticalAlign.Center)
+      }).backgroundColor(this.pdfColors.cardDark).alignItems(VerticalAlign.Center)
 
       Row().width('100%').height(3).backgroundColor(this.pdfColors.accentGold)
 
@@ -1191,15 +1149,12 @@ export struct HomePage {
           .fontSize(9)
           .fontColor(this.pdfColors.accentGold)
           .textAlign(TextAlign.Center)
-      }
-      .width('100%')
-      .padding({
+      }.width('100%').padding({
         top: 6,
         bottom: 6,
         left: 20,
         right: 20
-      })
-      .backgroundColor(this.pdfColors.tintSoft)
+      }).backgroundColor(this.pdfColors.tintSoft)
 
       // Table Rows
       Column() {
@@ -1220,9 +1175,7 @@ export struct HomePage {
                 .margin({ top: 0 })
                 .width('100%')
                 .textAlign(TextAlign.Start) // <-- Forces text to the right in RTL
-            }
-            .layoutWeight(1.8)
-            .alignItems(HorizontalAlign.Start)
+            }.layoutWeight(1.8).alignItems(HorizontalAlign.Start)
 
             Text(row.sahur).layoutWeight(1).fontSize(8).fontColor(this.pdfColors.textWhite).textAlign(TextAlign.Center)
             Text(row.fajr).layoutWeight(1).fontSize(8).fontColor(this.pdfColors.textWhite).textAlign(TextAlign.Center)
@@ -1255,9 +1208,7 @@ export struct HomePage {
     if (this.upcomingEvents.length > 0) {
       Column() {
         Row({ space: 8 }) {
-          Image($r('app.media.ic_nav_home')).width(16).height(16)
-            .fillColor(this.colors.accentGold)
-            .flexShrink(0)
+          Image($r('app.media.ic_nav_home')).width(16).height(16).fillColor(this.colors.accentGold).flexShrink(0)
           Text(this.tr('home_next_event'))
             .fontSize(11)
             .fontColor(this.colors.textMuted)
@@ -1269,8 +1220,7 @@ export struct HomePage {
         this.CountdownMainEvent()
 
         if (this.upcomingEvents.length > 1) {
-          Divider().color(this.colors.borderSoft)
-            .margin({ top: 14, bottom: 12 })
+          Divider().color(this.colors.borderSoft).margin({ top: 14, bottom: 12 })
           Column() {
             this.CountdownSecondaryRow(1)
             if (this.upcomingEvents.length > 2) {
@@ -1299,12 +1249,9 @@ export struct HomePage {
   @Builder
   CustomEventsCard() {
     if (this.upcomingCustomEvents.length > 0) {
-      Column() {
-        // Header (unchanged)
+      Column() { // Header (unchanged)
         Row({ space: 8 }) {
-          Image($r('app.media.ic_custom_event')).width(16).height(16)
-            .fillColor(this.colors.accentGold)
-            .flexShrink(0)
+          Image($r('app.media.ic_custom_event')).width(16).height(16).fillColor(this.colors.accentGold).flexShrink(0)
           Text(this.tr('upcoming_custom_events'))
             .fontSize(12)
             .fontColor(this.colors.textMuted)
@@ -1319,11 +1266,10 @@ export struct HomePage {
             Row({ space: 12 }) { // Date badge (Gregorian — unchanged)
               Column() {
                 Text(item.date.toLocaleDateString(this.currentLanguage, { month: 'short' }).toUpperCase())
-                  .fontSize(9).fontColor(this.colors.textWhite)
+                  .fontSize(9)
+                  .fontColor(this.colors.textWhite)
                   .fontWeight(FontWeight.Bold)
-                Text(`${item.date.getDate()}`)
-                  .fontSize(16).fontColor(this.colors.textWhite)
-                  .fontWeight(FontWeight.Bold)
+                Text(`${item.date.getDate()}`).fontSize(16).fontColor(this.colors.textWhite).fontWeight(FontWeight.Bold)
               }
               .width(44)
               .height(44)
@@ -1430,12 +1376,9 @@ export struct HomePage {
   @Builder
   DuasCard() {
     if (this.dailyDuas.length > 0) {
-      Column() {
-        // Header
+      Column() { // Header
         Row({ space: 8 }) {
-          Image($r('app.media.ic_dua')).width(16).height(16)
-            .fillColor(this.colors.accentGold)
-            .flexShrink(0)
+          Image($r('app.media.ic_dua')).width(16).height(16).fillColor(this.colors.accentGold).flexShrink(0)
           Text(this.tr('home_duas_title'))
             .fontSize(12)
             .fontColor(this.colors.textMuted)
@@ -1445,14 +1388,11 @@ export struct HomePage {
             .textAlign(TextAlign.Start) // Ensures RTL alignment
 
           Row({ space: 2 }) {
-            Text(this.tr('view_all')).fontSize(11).fontColor(this.colors.accentGold)
-              .fontWeight(FontWeight.Medium)
+            Text(this.tr('view_all')).fontSize(11).fontColor(this.colors.accentGold).fontWeight(FontWeight.Medium)
             Image($r('app.media.ic_chevron_right')).width(12).height(12)
               .fillColor(this.colors.accentGold)
               .rotate({ angle: this.isRtl() ? 180 : 0 })
-          }
-          .flexShrink(0)
-          .onClick(() => {
+          }.flexShrink(0).onClick(() => {
             router.pushUrl({ url: 'pages/DuasPage' }).catch((e: Error) => console.error(JSON.stringify(e)))
           })
         }.width('100%').padding({ bottom: 14 })
@@ -1518,8 +1458,7 @@ export struct HomePage {
             .padding(12)
             .backgroundColor(this.colors.tintSubtle)
             .borderRadius(10)
-            .onClick(() => {
-              // Parent click goes to DuasPage
+            .onClick(() => { // Parent click goes to DuasPage
               router.pushUrl({
                 url: 'pages/DuasPage', params: { filterCategory: dua.category }
               }).catch((e: Error) => console.error(JSON.stringify(e)))
@@ -1547,12 +1486,9 @@ export struct HomePage {
   @Builder
   TodayFastCard() {
     if (this.ramadanInfo !== null && this.ramadanInfo.isRamadanNow) {
-      Column() {
-        // Header
+      Column() { // Header
         Row({ space: 8 }) {
-          Image($r('app.media.ic_fast')).width(16).height(16)
-            .fillColor(this.colors.accentGold)
-            .flexShrink(0)
+          Image($r('app.media.ic_fast')).width(16).height(16).fillColor(this.colors.accentGold).flexShrink(0)
           Text(this.tr('section_fasting'))
             .fontSize(12)
             .fontColor(this.colors.textMuted)
@@ -1576,12 +1512,9 @@ export struct HomePage {
               .textAlign(TextAlign.Center)
               .width('100%')
 
-            Row({ space: 10 }) {
-              // Fasted
+            Row({ space: 10 }) { // Fasted
               Row({ space: 6 }) {
-                Image($r('app.media.ic_check')).width(16).height(16)
-                  .fillColor(this.colors.textOnAccent)
-                  .flexShrink(0)
+                Image($r('app.media.ic_check')).width(16).height(16).fillColor(this.colors.textOnAccent).flexShrink(0)
                 Text(this.tr('fasting_status_fasted')).fontSize(14).fontWeight(FontWeight.Medium)
                   .fontColor(this.colors.textOnAccent)
                   .maxLines(1)
@@ -1598,9 +1531,7 @@ export struct HomePage {
 
               // Missed
               Row({ space: 6 }) {
-                Image($r('app.media.ic_close')).width(16).height(16)
-                  .fillColor(this.colors.textWhite)
-                  .flexShrink(0)
+                Image($r('app.media.ic_close')).width(16).height(16).fillColor(this.colors.textWhite).flexShrink(0)
                 Text(this.tr('fasting_status_missed')).fontSize(14).fontWeight(FontWeight.Medium)
                   .fontColor(this.colors.textWhite)
                   .maxLines(1)
@@ -1621,9 +1552,7 @@ export struct HomePage {
           }.width('100%')
         } else if (this.todayFastingStatus === FastingStatus.FASTED) {
           Row({ space: 12 }) {
-            Image($r('app.media.ic_check')).width(22).height(22)
-              .fillColor(this.colors.accentGold)
-              .flexShrink(0)
+            Image($r('app.media.ic_check')).width(22).height(22).fillColor(this.colors.accentGold).flexShrink(0)
             Text(this.tr('fasting_status_fasted'))
               .fontSize(16)
               .fontWeight(FontWeight.Bold)
@@ -1637,19 +1566,12 @@ export struct HomePage {
               .fillColor(this.colors.accentGold)
               .opacity(0.7)
               .flexShrink(0)
-          }
-          .width('100%')
-          .padding({ top: 6, bottom: 6 })
-          .alignItems(VerticalAlign.Center)
-          .onClick(() => {
+          }.width('100%').padding({ top: 6, bottom: 6 }).alignItems(VerticalAlign.Center).onClick(() => {
             this.openTodayMarkSheet()
           })
-        } else {
-          // MISSED
+        } else { // MISSED
           Row({ space: 12 }) {
-            Image($r('app.media.ic_close')).width(22).height(22)
-              .fillColor(this.colors.statusExpress)
-              .flexShrink(0)
+            Image($r('app.media.ic_close')).width(22).height(22).fillColor(this.colors.statusExpress).flexShrink(0)
             Column() {
               Text(this.tr('fasting_status_missed'))
                 .fontSize(16)
@@ -1675,11 +1597,7 @@ export struct HomePage {
               .fillColor(this.colors.accentGold)
               .opacity(0.7)
               .flexShrink(0)
-          }
-          .width('100%')
-          .padding({ top: 6, bottom: 6 })
-          .alignItems(VerticalAlign.Center)
-          .onClick(() => {
+          }.width('100%').padding({ top: 6, bottom: 6 }).alignItems(VerticalAlign.Center).onClick(() => {
             this.openTodayMarkSheet()
           })
         }
@@ -1704,13 +1622,10 @@ export struct HomePage {
   }
 
   @Builder
-  TodayMarkSheet() {
-    // Backdrop
-    Column().width('100%').height('100%')
-      .backgroundColor(this.colors.overlayDim)
-      .onClick(() => {
-        this.showTodayMarkSheet = false
-      })
+  TodayMarkSheet() { // Backdrop
+    Column().width('100%').height('100%').backgroundColor(this.colors.overlayDim).onClick(() => {
+      this.showTodayMarkSheet = false
+    })
 
     // Sheet
     Column() {
@@ -1723,8 +1638,7 @@ export struct HomePage {
 
       Row({ space: 14 }) {
         Row() {
-          Image($r('app.media.ic_nav_mosque')).width(22).height(22)
-            .fillColor(this.colors.accentGold)
+          Image($r('app.media.ic_nav_mosque')).width(22).height(22).fillColor(this.colors.accentGold)
         }
         .width(44)
         .height(44)
@@ -1736,16 +1650,13 @@ export struct HomePage {
         .flexShrink(0)
 
         Column() {
-          Text(this.tr('fasting_mark_title')).fontSize(18).fontWeight(FontWeight.Bold)
-            .fontColor(this.colors.textWhite)
+          Text(this.tr('fasting_mark_title')).fontSize(18).fontWeight(FontWeight.Bold).fontColor(this.colors.textWhite)
           Text(`${this.tr('fasting_day_label')} ` + `${this.ramadanInfo!.currentDayNumber}`)
             .fontSize(12)
             .fontColor(this.colors.accentGold)
             .margin({ top: 2 })
         }.alignItems(HorizontalAlign.Start).layoutWeight(1)
-      }
-      .width('100%')
-      .padding({
+      }.width('100%').padding({
         top: 20,
         bottom: 20,
         left: this.isRtl() ? 20 : 16,
@@ -1755,31 +1666,21 @@ export struct HomePage {
       Divider().color(this.colors.borderSoft).width('90%')
 
       Column() {
-        this.TodayMarkOption(
-          $r('app.media.ic_check'),
-          this.tr('fasting_status_fasted'),
-          this.colors.accentGold,
+        this.TodayMarkOption($r('app.media.ic_check'), this.tr('fasting_status_fasted'), this.colors.accentGold,
           (): void => {
             this.markTodayFasted()
-          }
-        )
-        this.TodayMarkOption(
-          $r('app.media.ic_close'),
-          this.tr('fasting_status_missed'),
-          this.colors.statusExpress,
+          })
+        this.TodayMarkOption($r('app.media.ic_close'), this.tr('fasting_status_missed'), this.colors.statusExpress,
           (): void => {
             this.showTodayMarkSheet = false
             this.todaySelectedReason = null
             this.todayCustomReasonText = ''
             this.showTodayReasonSheet = true
-          }
-        )
+          })
         this.TodayMarkOption($r('app.media.ic_refresh'), this.tr('fasting_clear'), this.colors.textMuted, (): void => {
           this.clearTodayFast()
         })
-      }
-      .width('100%')
-      .padding({
+      }.width('100%').padding({
         left: 8,
         right: 8,
         top: 12,
@@ -1832,8 +1733,7 @@ export struct HomePage {
         .fontWeight(FontWeight.Medium)
         .layoutWeight(1)
         .margin({
-          left: this.isRtl() ? 0 : 14,
-          right: this.isRtl() ? 14 : 0
+          left: this.isRtl() ? 0 : 14, right: this.isRtl() ? 14 : 0
         })
 
       Image($r('app.media.ic_chevron_right'))
@@ -1856,13 +1756,10 @@ export struct HomePage {
   }
 
   @Builder
-  TodayReasonSheet() {
-    // Backdrop
-    Column().width('100%').height('100%')
-      .backgroundColor(this.colors.overlayDim)
-      .onClick(() => {
-        this.showTodayReasonSheet = false
-      })
+  TodayReasonSheet() { // Backdrop
+    Column().width('100%').height('100%').backgroundColor(this.colors.overlayDim).onClick(() => {
+      this.showTodayReasonSheet = false
+    })
 
     // Sheet
     Column() {
@@ -1875,8 +1772,7 @@ export struct HomePage {
 
       Row({ space: 14 }) {
         Row() {
-          Image($r('app.media.ic_edit')).width(22).height(22)
-            .fillColor(this.colors.accentGold)
+          Image($r('app.media.ic_edit')).width(22).height(22).fillColor(this.colors.accentGold)
         }
         .width(44)
         .height(44)
@@ -1895,9 +1791,7 @@ export struct HomePage {
             .fontColor(this.colors.accentGold)
             .margin({ top: 2 })
         }.alignItems(HorizontalAlign.Start).layoutWeight(1)
-      }
-      .width('100%')
-      .padding({
+      }.width('100%').padding({
         top: 20,
         bottom: 20,
         left: this.isRtl() ? 20 : 16,
@@ -1911,17 +1805,13 @@ export struct HomePage {
           ForEach(this.allReasons(), (reason: MissedReason) => {
             this.TodayReasonRow(reason)
           }, (reason: MissedReason) => `reason-${reason}`)
-        }
-        .width('100%')
-        .padding({
+        }.width('100%').padding({
           left: 8,
           right: 8,
           top: 12,
           bottom: 12
         })
-      }.flexShrink(1).width('100%')
-      .scrollBar(BarState.Auto)
-      .edgeEffect(EdgeEffect.Spring)
+      }.flexShrink(1).width('100%').scrollBar(BarState.Auto).edgeEffect(EdgeEffect.Spring)
 
       if (this.todaySelectedReason === MissedReason.OTHER) {
         Column() {
@@ -1931,8 +1821,7 @@ export struct HomePage {
             .width('100%')
             .margin({ bottom: 6 })
           TextInput({
-            text: this.todayCustomReasonText,
-            placeholder: this.tr('fasting_reason_custom_placeholder')
+            text: this.todayCustomReasonText, placeholder: this.tr('fasting_reason_custom_placeholder')
           })
             .type(InputType.Normal)
             .onChange((v: string) => {
@@ -1950,9 +1839,7 @@ export struct HomePage {
               top: 8,
               bottom: 8
             })
-        }
-        .width('100%')
-        .padding({ left: 16, right: 16, bottom: 12 })
+        }.width('100%').padding({ left: 16, right: 16, bottom: 12 })
 
         Button(this.tr('save'))
           .width('90%')
@@ -1999,8 +1886,7 @@ export struct HomePage {
     Row() {
       Row() {
         if (this.todaySelectedReason === reason) {
-          Row().width(10).height(10).borderRadius(5)
-            .backgroundColor(this.colors.accentGold)
+          Row().width(10).height(10).borderRadius(5).backgroundColor(this.colors.accentGold)
         }
       }
       .width(22)
@@ -2020,8 +1906,7 @@ export struct HomePage {
         .fontWeight(this.todaySelectedReason === reason ? FontWeight.Bold : FontWeight.Normal)
         .layoutWeight(1)
         .margin({
-          left: this.isRtl() ? 0 : 14,
-          right: this.isRtl() ? 14 : 0
+          left: this.isRtl() ? 0 : 14, right: this.isRtl() ? 14 : 0
         })
     }
     .width('100%')
@@ -2045,12 +1930,9 @@ export struct HomePage {
   @Builder
   BoundTasbihsCard() {
     if (this.boundTasbihs.length > 0) {
-      Column() {
-        // Header — unchanged
+      Column() { // Header — unchanged
         Row({ space: 8 }) {
-          Image($r('app.media.ic_nav_tasbih')).width(16).height(16)
-            .fillColor(this.colors.accentGold)
-            .flexShrink(0)
+          Image($r('app.media.ic_nav_tasbih')).width(16).height(16).fillColor(this.colors.accentGold).flexShrink(0)
           Text(this.tr('home_tasbih_tracker'))
             .fontSize(12)
             .fontColor(this.colors.textMuted)
@@ -2059,13 +1941,11 @@ export struct HomePage {
             .layoutWeight(1)
 
           Row({ space: 2 }) {
-            Text(this.tr('view_all')).fontSize(11).fontColor(this.colors.accentGold)
-              .fontWeight(FontWeight.Medium)
+            Text(this.tr('view_all')).fontSize(11).fontColor(this.colors.accentGold).fontWeight(FontWeight.Medium)
             Image($r('app.media.ic_chevron_right')).width(12).height(12)
               .fillColor(this.colors.accentGold)
               .rotate({ angle: this.isRtl() ? 180 : 0 })
-          }
-          .onClick(() => {
+          }.onClick(() => {
             const ctx = getContext(this) as common.UIAbilityContext
             ctx.eventHub.emit('widget_nav_event', 'tasbih')
             AppStorage.setOrCreate('nav_target_tab', '')
@@ -2113,46 +1993,33 @@ export struct HomePage {
 
         if (group.doneCount === group.totalCount) {
           Row({ space: 3 }) {
-            Image($r('app.media.ic_check')).width(10).height(10)
-              .fillColor(this.colors.accentGold)
-              .flexShrink(0)
+            Image($r('app.media.ic_check')).width(10).height(10).fillColor(this.colors.accentGold).flexShrink(0)
             Text(`${group.doneCount}/${group.totalCount}`)
               .fontSize(10)
               .fontColor(this.colors.accentGold)
               .fontWeight(FontWeight.Medium)
-          }
-          .padding({
+          }.padding({
             left: 6,
             right: 8,
             top: 2,
             bottom: 2
-          })
-          .backgroundColor(this.colors.tintSoft)
-          .borderRadius(8)
+          }).backgroundColor(this.colors.tintSoft).borderRadius(8)
         } else {
-          Text(`${group.doneCount}/${group.totalCount}`)
-            .fontSize(10)
-            .fontColor(this.colors.textMuted)
+          Text(`${group.doneCount}/${group.totalCount}`).fontSize(10).fontColor(this.colors.textMuted)
         }
-      }
-      .width('100%')
-      .alignItems(VerticalAlign.Center)
+      }.width('100%').alignItems(VerticalAlign.Center)
 
       Column({ space: 2 }) {
         ForEach(group.rows, (row: BoundTasbihRowData) => {
           this.BoundTasbihRowView(row)
         }, (row: BoundTasbihRowData) => `${row.prayerId}-${row.tasbih.id}-${row.completed}-${row.currentCount}`)
       }.width('100%')
-    }
-    .width('100%')
-    .padding({
+    }.width('100%').padding({
       top: 8,
       bottom: 8,
       left: 8,
       right: 8
-    })
-    .backgroundColor(this.colors.tintSubtle)
-    .borderRadius(10)
+    }).backgroundColor(this.colors.tintSubtle).borderRadius(10)
   }
 
   @Builder
@@ -2185,9 +2052,7 @@ export struct HomePage {
             .width('100%')
             .textAlign(TextAlign.Start)
         }
-      }
-      .alignItems(HorizontalAlign.Start)
-      .layoutWeight(1)
+      }.alignItems(HorizontalAlign.Start).layoutWeight(1)
 
       Image($r('app.media.ic_chevron_right'))
         .width(12)
@@ -2196,27 +2061,20 @@ export struct HomePage {
         .opacity(0.6)
         .rotate({ angle: this.isRtl() ? 180 : 0 })
         .flexShrink(0)
-    }
-    .width('100%')
-    .padding({
+    }.width('100%').padding({
       top: 6,
       bottom: 6,
       left: 6,
       right: 4
-    })
-    .borderRadius(6)
-    .onClick(() => {
+    }).borderRadius(6).onClick(() => {
 
       AppStorage.setOrCreate('nav_target_tasbih', row.tasbih.id)
 
       const prayerId: string = row.prayerId
 
-
-
       AppStorage.setOrCreate('nav_target_prayer', prayerId)
 
       const storedPrayer: string = AppStorage.get<string>('nav_target_prayer') ?? ''
-
 
       AppStorage.setOrCreate('nav_target_dhikr', row.firstPendingDhikrIndex)
 
@@ -2283,12 +2141,8 @@ export struct HomePage {
             .margin({ top: 8 })
             .width('100%')
         }
-      }
-      .layoutWeight(1)
-      .alignItems(HorizontalAlign.Start)
-    }
-    .width('100%')
-    .alignItems(VerticalAlign.Top)
+      }.layoutWeight(1).alignItems(HorizontalAlign.Start)
+    }.width('100%').alignItems(VerticalAlign.Top)
   }
 
   @Builder
@@ -2335,10 +2189,7 @@ export struct HomePage {
       Text(this.countdownShortLabel(this.upcomingEvents[index].daysUntil))
         .fontSize(11)
         .fontColor(this.colors.accentGold)
-    }
-    .width('100%')
-    .padding({ top: 4, bottom: 4 })
-    .alignItems(VerticalAlign.Center)
+    }.width('100%').padding({ top: 4, bottom: 4 }).alignItems(VerticalAlign.Center)
   }
 
   @Builder
@@ -2355,7 +2206,8 @@ export struct HomePage {
             Text(this.countdownHeld ? this.countdownTarget === 'maghrib' ? this.tr('countdown_fast_ends_now') :
               this.tr('countdown_fast_starts_now') :
               this.countdownTarget === 'maghrib' ? this.tr('countdown_fast_ends') : this.tr('countdown_fast_starts'))
-              .fontSize(12).fontColor(this.countdownHeld ? this.colors.accentGold : this.colors.textMuted)
+              .fontSize(12)
+              .fontColor(this.countdownHeld ? this.colors.accentGold : this.colors.textMuted)
               .fontWeight(FontWeight.Medium)
               .letterSpacing(0.5)
 
@@ -2369,18 +2221,14 @@ export struct HomePage {
                 .maxLines(1)
                 .textOverflow({ overflow: TextOverflow.Ellipsis })
             }
-          }
-          .alignItems(HorizontalAlign.Start)
-          .layoutWeight(1)
+          }.alignItems(HorizontalAlign.Start).layoutWeight(1)
 
           Text(this.countdownDisplay)
             .fontSize(38)
             .fontWeight(FontWeight.Bold)
             .fontColor(this.colors.accentGold)
             .direction(Direction.Ltr)
-        }
-        .width('100%')
-        .alignItems(VerticalAlign.Center)
+        }.width('100%').alignItems(VerticalAlign.Center)
 
         if (this.countdownHeld && this.currentDuaEntry() !== null) {
           Divider().color(this.colors.borderSoft).margin({ top: 14, bottom: 14 })
@@ -2411,12 +2259,9 @@ export struct HomePage {
   @Builder
   RamadanCard() {
     if (this.ramadanInfo !== null) {
-      Column() {
-        // Header Row
+      Column() { // Header Row
         Row({ space: 8 }) {
-          Image($r('app.media.ic_ramadan_moon')).width(16).height(16)
-            .fillColor(this.colors.accentGold)
-            .flexShrink(0)
+          Image($r('app.media.ic_ramadan_moon')).width(16).height(16).fillColor(this.colors.accentGold).flexShrink(0)
           Text(this.tr('ramadan_card_title'))
             .fontSize(12)
             .fontColor(this.colors.textMuted)
@@ -2430,28 +2275,23 @@ export struct HomePage {
 
           // Duas Quick Link
           Row({ space: 4 }) {
-            Text(this.tr('duas_link')).fontSize(11).fontColor(this.colors.accentGold)
-              .fontWeight(FontWeight.Medium)
+            Text(this.tr('duas_link')).fontSize(11).fontColor(this.colors.accentGold).fontWeight(FontWeight.Medium)
             Image($r('app.media.ic_chevron_right')).width(12).height(12)
               .fillColor(this.colors.accentGold)
               .rotate({ angle: this.isRtl() ? 180 : 0 })
-          }
-          .onClick(() => {
+          }.onClick(() => {
             router.pushUrl({
               url: 'pages/RamadanDetailsPage', params: { scrollToDuas: true }
             }).catch((e: Error) => console.error(JSON.stringify(e)))
-          })
-          .margin({ right: this.isRtl() ? 0 : 8, left: this.isRtl() ? 8 : 0 })
+          }).margin({ right: this.isRtl() ? 0 : 8, left: this.isRtl() ? 8 : 0 })
 
           // Track Link
           Row({ space: 4 }) {
-            Text(this.tr('track_ramadan')).fontSize(11).fontColor(this.colors.accentGold)
-              .fontWeight(FontWeight.Medium)
+            Text(this.tr('track_ramadan')).fontSize(11).fontColor(this.colors.accentGold).fontWeight(FontWeight.Medium)
             Image($r('app.media.ic_chevron_right')).width(12).height(12)
               .fillColor(this.colors.accentGold)
               .rotate({ angle: this.isRtl() ? 180 : 0 })
-          }
-          .onClick(() => {
+          }.onClick(() => {
             router.pushUrl({ url: 'pages/RamadanDetailsPage' }).catch((e: Error) => console.error(JSON.stringify(e)))
           })
         }.width('100%').padding({ bottom: 14 })
@@ -2459,9 +2299,7 @@ export struct HomePage {
         // 1. Laylat al-Qadr Inline Note
         if (this.showLaylatNote) {
           Row({ space: 8 }) {
-            Image($r('app.media.ic_star')).width(14).height(14)
-              .fillColor(this.colors.accentGold)
-              .flexShrink(0)
+            Image($r('app.media.ic_star')).width(14).height(14).fillColor(this.colors.accentGold).flexShrink(0)
             Text(this.tr('ramadan_laylat_today'))
               .fontSize(12)
               .fontColor(this.colors.accentGold)
@@ -2540,15 +2378,11 @@ export struct HomePage {
         Text(`${this.ramadanInfo!.currentDayNumber}`).fontSize(32).fontWeight(FontWeight.Bold)
           .fontColor(this.colors.accentGold)
           .margin({
-            left: this.isRtl() ? 4 : 0,
-            right: this.isRtl() ? 0 : 4
+            left: this.isRtl() ? 4 : 0, right: this.isRtl() ? 0 : 4
           })
-        Text(` ${this.tr('ramadan_day_of_suffix')}`).fontSize(12).fontColor(this.colors.textMuted)
-          .margin({
-            left: this.isRtl() ? 0 : 6,
-            right: this.isRtl() ? 6 : 0,
-            bottom: 4
-          })
+        Text(` ${this.tr('ramadan_day_of_suffix')}`).fontSize(12).fontColor(this.colors.textMuted).margin({
+          left: this.isRtl() ? 0 : 6, right: this.isRtl() ? 6 : 0, bottom: 4
+        })
         Blank()
       }.width('100%').alignItems(VerticalAlign.Bottom)
 
@@ -2609,9 +2443,7 @@ export struct HomePage {
           .fontColor(this.colors.accentGold)
           .margin({ top: 6 })
           .width('100%')
-      }
-      .layoutWeight(1)
-      .alignItems(HorizontalAlign.Start)
+      }.layoutWeight(1).alignItems(HorizontalAlign.Start)
     }.width('100%').alignItems(VerticalAlign.Center)
   }
 
@@ -2620,9 +2452,7 @@ export struct HomePage {
     if (this.next3Days.length > 0) {
       Column() {
         Row({ space: 8 }) {
-          Image($r('app.media.ic_nav_calendar')).width(16).height(16)
-            .fillColor(this.colors.accentGold)
-            .flexShrink(0)
+          Image($r('app.media.ic_nav_calendar')).width(16).height(16).fillColor(this.colors.accentGold).flexShrink(0)
           Text(this.tr('next_3_days'))
             .fontSize(12)
             .fontColor(this.colors.textMuted)
@@ -2633,8 +2463,7 @@ export struct HomePage {
 
         Row({ space: 8 }) {
           ForEach(this.next3Days, (day: DayPrayerPreview) => {
-            Column() {
-              // Day Header
+            Column() { // Day Header
               Text(day.dateLabel).fontSize(12).fontWeight(FontWeight.Bold).fontColor(this.colors.textWhite)
               Text(day.hijriLabel)
                 .fontSize(9)
@@ -2682,10 +2511,7 @@ export struct HomePage {
             .backgroundColor(this.colors.tintSubtle)
             .borderRadius(10)
             .border({
-              width: 1,
-              color: PageTheme.isDarkFor(this.themeMode)
-                ? 'rgba(255, 255, 255, 0.06)' // Simulates light catching the top edge
-                : 'rgba(0, 0, 0, 0.04)'
+              width: 1, color: PageTheme.isDarkFor(this.themeMode) ? 'rgba(255, 255, 255, 0.06)' : 'rgba(0, 0, 0, 0.04)'
             })
           })
         }.width('100%')
@@ -2711,9 +2537,7 @@ export struct HomePage {
   TodayProgressCard() {
     Column() {
       Row({ space: 8 }) {
-        Image($r('app.media.ic_daily_prayers')).width(16).height(16)
-          .fillColor(this.colors.accentGold)
-          .flexShrink(0)
+        Image($r('app.media.ic_daily_prayers')).width(16).height(16).fillColor(this.colors.accentGold).flexShrink(0)
         Text(this.tr('home_today_progress'))
           .fontFamily(TypographyHelper.getFont(this.currentLanguage, true))
           .fontSize(12)
@@ -2722,13 +2546,11 @@ export struct HomePage {
           .letterSpacing(1.5)
           .layoutWeight(1)
         Row({ space: 2 }) {
-          Text(this.tr('details_view')).fontSize(11).fontColor(this.colors.accentGold)
-            .fontWeight(FontWeight.Medium)
+          Text(this.tr('details_view')).fontSize(11).fontColor(this.colors.accentGold).fontWeight(FontWeight.Medium)
           Image($r('app.media.ic_chevron_right')).width(12).height(12)
             .fillColor(this.colors.accentGold)
             .rotate({ angle: this.isRtl() ? 180 : 0 })
-        }
-        .onClick(() => {
+        }.onClick(() => {
           router.pushUrl({ url: 'pages/PrayerProgressPage' }).catch((e: Error) => console.error('Nav fail', e))
         })
       }.width('100%').padding({ bottom: 14 })
@@ -2950,8 +2772,7 @@ export struct HomePage {
     .backgroundColor(this.cellBg(cell))
     .borderRadius(8)
     .border({
-      width: this.cellBorderWidth(cell),
-      color: this.cellBorderColor(cell)
+      width: this.cellBorderWidth(cell), color: this.cellBorderColor(cell)
     })
     .margin({ left: 2, right: 2 })
   }
@@ -2960,9 +2781,7 @@ export struct HomePage {
   TasbihCard() {
     Column() {
       Row({ space: 8 }) {
-        Image($r('app.media.ic_nav_tasbih')).width(16).height(16)
-          .fillColor(this.colors.accentGold)
-          .flexShrink(0)
+        Image($r('app.media.ic_nav_tasbih')).width(16).height(16).fillColor(this.colors.accentGold).flexShrink(0)
         Text(this.tr('home_tasbih'))
           .fontSize(12)
           .fontColor(this.colors.textMuted)
@@ -2970,13 +2789,11 @@ export struct HomePage {
           .letterSpacing(1.5)
           .layoutWeight(1)
         Row({ space: 2 }) {
-          Text(this.tr('details_view')).fontSize(11).fontColor(this.colors.accentGold)
-            .fontWeight(FontWeight.Medium)
+          Text(this.tr('details_view')).fontSize(11).fontColor(this.colors.accentGold).fontWeight(FontWeight.Medium)
           Image($r('app.media.ic_chevron_right')).width(12).height(12)
             .fillColor(this.colors.accentGold)
             .rotate({ angle: this.isRtl() ? 180 : 0 })
-        }
-        .onClick(() => {
+        }.onClick(() => {
           router.pushUrl({ url: 'pages/TasbihProgressPage' }).catch((e: Error) => console.error('Nav fail', e))
         })
       }.width('100%').padding({ bottom: 14 })
@@ -3013,18 +2830,13 @@ export struct HomePage {
             .strokeDashArray([(this.tasbihToday.percent / 100) * 201, 500])
             .strokeLineCap(LineCapStyle.Round)
             .rotate({ angle: -90 })
-          Text(`${this.tasbihToday.percent}%`).fontSize(13).fontWeight(FontWeight.Bold)
-            .fontColor(this.colors.textWhite)
+          Text(`${this.tasbihToday.percent}%`).fontSize(13).fontWeight(FontWeight.Bold).fontColor(this.colors.textWhite)
         }.width(64).height(64)
       }.width('100%')
 
       // ---- Progress bar ----
       Row() {
-        Row()
-          .width(`${this.tasbihToday.percent}%`)
-          .height(6)
-          .backgroundColor(this.colors.accentGold)
-          .borderRadius(3)
+        Row().width(`${this.tasbihToday.percent}%`).height(6).backgroundColor(this.colors.accentGold).borderRadius(3)
       }
       .width('100%')
       .height(6)
@@ -3052,10 +2864,8 @@ export struct HomePage {
             .fontSize(10)
             .fontColor(this.colors.textMuted)
             .margin({ top: 2 })
-        }
-        .padding({ left: 16 }).layoutWeight(1).alignItems(HorizontalAlign.Start)
-      }.width('100%').margin({ top: 14 })
-      .alignItems(VerticalAlign.Center)
+        }.padding({ left: 16 }).layoutWeight(1).alignItems(HorizontalAlign.Start)
+      }.width('100%').margin({ top: 14 }).alignItems(VerticalAlign.Center)
     }
     .width('100%')
     .padding(18)
@@ -3074,8 +2884,7 @@ export struct HomePage {
   @Builder
   EidCard() {
     if (this.eidInfo !== null) {
-      Column() {
-        // ---- Header: 🌙 EID AL-FITR · 1447 AH · View Details › ----
+      Column() { // ---- Header: 🌙 EID AL-FITR · 1447 AH · View Details › ----
         Row() {
           Image($r('app.media.ic_ramadan_moon')).width(16).height(16)
             .fillColor(this.colors.accentGold)
@@ -3091,16 +2900,14 @@ export struct HomePage {
             .fontWeight(FontWeight.Medium)
           Blank()
           Row() {
-            Text(this.tr('eid_card_link')).fontSize(11).fontColor(this.colors.accentGold)
-              .fontWeight(FontWeight.Medium)
+            Text(this.tr('eid_card_link')).fontSize(11).fontColor(this.colors.accentGold).fontWeight(FontWeight.Medium)
             Image($r('app.media.ic_chevron_right'))
               .width(12)
               .height(12)
               .fillColor(this.colors.accentGold)
               .margin({ left: this.isRtl() ? 0 : 2, right: this.isRtl() ? 2 : 0 })
               .rotate({ angle: this.isRtl() ? 180 : 0 })
-          }
-          .onClick(() => {
+          }.onClick(() => {
             router.pushUrl({ url: 'pages/RamadanDetailsPage' })
               .catch((e: Error) => console.error('Navigation failed:', JSON.stringify(e)))
           })
@@ -3178,8 +2985,7 @@ export struct HomePage {
   MosqueFinderAnchorCard() {
     Row() {
       Column() {
-        Image($r('app.media.ic_nav_mosque')).width(24).height(24)
-          .fillColor(this.colors.accentGold)
+        Image($r('app.media.ic_nav_mosque')).width(24).height(24).fillColor(this.colors.accentGold)
       }
       .width(44)
       .height(44)
@@ -3236,12 +3042,10 @@ export struct HomePage {
   private startMinuteTimer(): void {
     if (this.minuteTimerId !== -1) {
       return
-    }
-    // Seed the rollover tracker with the current day.
+    } // Seed the rollover tracker with the current day.
     this.lastKnownDayKey = PrayerManager.getDateKey()
 
-    this.minuteTimerId = setInterval(() => {
-      // Midnight rollover: refresh the data that gates Eid card,
+    this.minuteTimerId = setInterval(() => { // Midnight rollover: refresh the data that gates Eid card,
       // Ramadan card, upcoming-event countdown, and custom-event
       // list. Without this, a user who leaves Home open from Shawwal
       // 3 into Shawwal 4 keeps seeing the Eid card for an extra day,
@@ -3251,8 +3055,8 @@ export struct HomePage {
         this.lastKnownDayKey = currentDayKey
         this.refreshHijriDate()
         this.refreshRamadan() // refreshes both ramadanInfo and eidInfo
-        this.upcomingEvents = DateHelper.getUpcomingImportantDates(this.hijriOffset,
-          SettingsHelper.getEventPerspective())
+        this.upcomingEvents =
+          DateHelper.getUpcomingImportantDates(this.hijriOffset, SettingsHelper.getEventPerspective())
         this.reloadCustomEvents()
         this.refreshNext3Days()
       }
@@ -3272,8 +3076,7 @@ export struct HomePage {
     }
   }
 
-  private onTabRefreshed(): void {
-    // Refresh the header and check if a new prayer time has passed
+  private onTabRefreshed(): void { // Refresh the header and check if a new prayer time has passed
     this.refreshHeader()
     this.checkPendingPrayers()
   }
@@ -3291,53 +3094,49 @@ export struct HomePage {
       this.dismissedPrayers = []
     }
 
-    const template: PrayerModel[] = [
-      {
-        id: 'fajr',
-        name: 'Fajr',
-        arabicName: 'الفجر',
-        time: '--:--',
-        status: 'abbreviation',
-        checked: false
-      },
-      {
-        id: 'dhuhr',
-        name: 'Dhuhr',
-        arabicName: 'الظهر',
-        time: '--:--',
-        status: 'abbreviation',
-        checked: false
-      },
-      {
-        id: 'asr',
-        name: 'Asr',
-        arabicName: 'العصر',
-        time: '--:--',
-        status: 'abbreviation',
-        checked: false
-      },
-      {
-        id: 'maghrib',
-        name: 'Maghrib',
-        arabicName: 'المغرب',
-        time: '--:--',
-        status: 'abbreviation',
-        checked: false
-      },
-      {
-        id: 'isha',
-        name: 'Isha',
-        arabicName: 'العشاء',
-        time: '--:--',
-        status: 'abbreviation',
-        checked: false
-      }]
+    const template: PrayerModel[] = [{
+      id: 'fajr',
+      name: 'Fajr',
+      arabicName: 'الفجر',
+      time: '--:--',
+      status: 'abbreviation',
+      checked: false
+    }, {
+      id: 'dhuhr',
+      name: 'Dhuhr',
+      arabicName: 'الظهر',
+      time: '--:--',
+      status: 'abbreviation',
+      checked: false
+    }, {
+      id: 'asr',
+      name: 'Asr',
+      arabicName: 'العصر',
+      time: '--:--',
+      status: 'abbreviation',
+      checked: false
+    }, {
+      id: 'maghrib',
+      name: 'Maghrib',
+      arabicName: 'المغرب',
+      time: '--:--',
+      status: 'abbreviation',
+      checked: false
+    }, {
+      id: 'isha',
+      name: 'Isha',
+      arabicName: 'العشاء',
+      time: '--:--',
+      status: 'abbreviation',
+      checked: false
+    }]
 
     const today = new Date()
     const todayKey = PrayerManager.getDateKeyForDate(today)
 
-    const snap: HomePrayerSnapshot | null = HomeController.buildPrayersForDate(today, this.latitude, this.longitude,
-      this.calcMethod, this.asrRule, this.highLatRule, this.offsets, template, this.advanced)
+    const snap: HomePrayerSnapshot | null =
+      HomeController.buildPrayersForDate(today, this.latitude, this.longitude, this.calcMethod, this.asrRule,
+        this.highLatRule, this.offsets, template, this.advanced)
 
     if (!snap) {
       this.pendingPrayerPrompts = []
@@ -3350,8 +3149,7 @@ export struct HomePage {
     const nowMin = today.getHours() * 60 + today.getMinutes()
     const pending: PrayerModel[] = []
 
-    for (const p of snap.prayers) {
-      // Determine if checked from the persistent state, not the template
+    for (const p of snap.prayers) { // Determine if checked from the persistent state, not the template
       let isChecked = false
       if (p.id === 'fajr') {
         isChecked = currentState.fajr
@@ -3378,8 +3176,7 @@ export struct HomePage {
 
       // 3. Check if prayer time has passed
       const prayerMin = PrayerManager.timeToMinutes(p.time)
-      if (nowMin >= prayerMin) {
-        // Keep the snapshot's time and status, but ensure checked is accurate
+      if (nowMin >= prayerMin) { // Keep the snapshot's time and status, but ensure checked is accurate
         const pendingPrayer: PrayerModel = {
           id: p.id,
           name: p.name,
@@ -3413,47 +3210,42 @@ export struct HomePage {
     }
 
     // 2. Build explicit template (Fixing arkts-no-spread)
-    const template: PrayerModel[] = [
-      {
-        id: 'fajr',
-        name: 'Fajr',
-        arabicName: 'الفجر',
-        time: '--:--',
-        status: 'abbreviation',
-        checked: currentState.fajr
-      },
-      {
-        id: 'dhuhr',
-        name: 'Dhuhr',
-        arabicName: 'الظهر',
-        time: '--:--',
-        status: 'abbreviation',
-        checked: currentState.dhuhr
-      },
-      {
-        id: 'asr',
-        name: 'Asr',
-        arabicName: 'العصر',
-        time: '--:--',
-        status: 'abbreviation',
-        checked: currentState.asr
-      },
-      {
-        id: 'maghrib',
-        name: 'Maghrib',
-        arabicName: 'المغرب',
-        time: '--:--',
-        status: 'abbreviation',
-        checked: currentState.maghrib
-      },
-      {
-        id: 'isha',
-        name: 'Isha',
-        arabicName: 'العشاء',
-        time: '--:--',
-        status: 'abbreviation',
-        checked: currentState.isha
-      }]
+    const template: PrayerModel[] = [{
+      id: 'fajr',
+      name: 'Fajr',
+      arabicName: 'الفجر',
+      time: '--:--',
+      status: 'abbreviation',
+      checked: currentState.fajr
+    }, {
+      id: 'dhuhr',
+      name: 'Dhuhr',
+      arabicName: 'الظهر',
+      time: '--:--',
+      status: 'abbreviation',
+      checked: currentState.dhuhr
+    }, {
+      id: 'asr',
+      name: 'Asr',
+      arabicName: 'العصر',
+      time: '--:--',
+      status: 'abbreviation',
+      checked: currentState.asr
+    }, {
+      id: 'maghrib',
+      name: 'Maghrib',
+      arabicName: 'المغرب',
+      time: '--:--',
+      status: 'abbreviation',
+      checked: currentState.maghrib
+    }, {
+      id: 'isha',
+      name: 'Isha',
+      arabicName: 'العشاء',
+      time: '--:--',
+      status: 'abbreviation',
+      checked: currentState.isha
+    }]
 
     // 3. Save state (triggers version bump & disk write)
     PrayerManager.saveStateForDate(todayKey, template)
@@ -3478,8 +3270,7 @@ export struct HomePage {
     this.pendingPrayerPrompts = this.pendingPrayerPrompts.filter((p) => p.id !== prayerId)
   }
 
-  private onShowIslamicEventsChanged(): void {
-    // Re-render is handled by the @StorageLink.
+  private onShowIslamicEventsChanged(): void { // Re-render is handled by the @StorageLink.
   }
 
   private onTasbihStateChanged(): void {
@@ -3493,8 +3284,8 @@ export struct HomePage {
     }
 
     const days: DayPrayerPreview[] = []
-    const months = L.getArray('hijri_months', this.appLanguage)
-    // Use the localized short weekday array (kept in sync with
+    const months =
+      L.getArray('hijri_months', this.appLanguage) // Use the localized short weekday array (kept in sync with
     // the tab bar labels) rather than toLocaleDateString, so the
     // date label goes through the same resource path as the
     // Hijri month. This avoids mixed localization sources.
@@ -3505,8 +3296,9 @@ export struct HomePage {
       date.setDate(date.getDate() + i)
 
       try {
-        const times = PrayerTimeCalculator.calculateWithDeviceTimezone(date, this.latitude, this.longitude,
-          this.calcMethod, this.asrRule, this.highLatRule, this.advanced)
+        const times =
+          PrayerTimeCalculator.calculateWithDeviceTimezone(date, this.latitude, this.longitude, this.calcMethod,
+            this.asrRule, this.highLatRule, this.advanced)
 
         const shifted = new Date(date)
         shifted.setDate(shifted.getDate() + this.hijriOffset)
@@ -3571,13 +3363,8 @@ export struct HomePage {
   }
 
   private allReasons(): MissedReason[] {
-    return [
-      MissedReason.TRAVEL,
-      MissedReason.ILLNESS,
-      MissedReason.MENSTRUATION,
-      MissedReason.PREGNANCY_NURSING,
-      MissedReason.FORGETFULNESS,
-      MissedReason.OTHER]
+    return [MissedReason.TRAVEL, MissedReason.ILLNESS, MissedReason.MENSTRUATION, MissedReason.PREGNANCY_NURSING,
+      MissedReason.FORGETFULNESS, MissedReason.OTHER]
   }
 
   private openTodayMarkSheet(): void {
@@ -3599,8 +3386,8 @@ export struct HomePage {
     const day = this.ramadanInfo.currentDayNumber
     this.closeTodaySheets()
     try {
-      await RamadanStorage.markDay(year, day, FastingStatus.FASTED)
-      // loadTrackerState fires via STORAGE_KEY_RAMADAN_STATE_VERSION
+      await RamadanStorage.markDay(year, day,
+        FastingStatus.FASTED) // loadTrackerState fires via STORAGE_KEY_RAMADAN_STATE_VERSION
     } catch (err) {
       AppLogger.error('HomePage', 'markTodayFasted failed: ' + JSON.stringify(err))
     }
@@ -3674,8 +3461,9 @@ export struct HomePage {
 
     try {
       const ctx = getContext(this) as common.UIAbilityContext
-      this.recommendedRecitations = await QuranService.getRecommendedRecitations(ctx, this.currentLanguage,
-        this.isFriday, this.upcomingCustomEvents)
+      this.recommendedRecitations =
+        await QuranService.getRecommendedRecitations(ctx, this.currentLanguage, this.isFriday,
+          this.upcomingCustomEvents)
     } catch (e) {
       console.error('Failed to load daily quran surahs', e)
     }
@@ -3686,12 +3474,9 @@ export struct HomePage {
 
       const activeEvent = this.upcomingEvents.length > 0 ? this.upcomingEvents[0] : null
 
-      this.dailyDuas = DuaService.getDailyDuas(
-        allDuas,
-        this.ramadanInfo,
-        this.isFriday,
-        activeEvent,
-        this.upcomingCustomEvents, this.currentLanguage)
+      this.dailyDuas =
+        DuaService.getDailyDuas(allDuas, this.ramadanInfo, this.isFriday, activeEvent, this.upcomingCustomEvents,
+          this.currentLanguage)
 
       this.iftarDua = allDuas.find((d: CompleteDua) => d.id === 'dua_breaking_the_fast') ?? null
       this.suhoorDua = allDuas.find((d: CompleteDua) => d.id === 'dua_suhoor') ?? null
@@ -3731,8 +3516,7 @@ export struct HomePage {
     }
     if (days === 1) {
       return this.tr('home_event_tomorrow')
-    }
-    // Arabic dual form implies "two" and takes no numeral.
+    } // Arabic dual form implies "two" and takes no numeral.
     if (this.currentLanguage === 'ar' && days === 2) {
       return this.tr('home_days_dual')
     }
@@ -3748,8 +3532,7 @@ export struct HomePage {
         const nextDate = CustomEventNotifier.getNextOccurrence(ev, this.hijriOffset)
         if (nextDate) {
           const entry: UpcomingCustomEvent = {
-            ev: ev,
-            date: nextDate
+            ev: ev, date: nextDate
           }
           upcoming.push(entry)
         }
@@ -3812,8 +3595,7 @@ export struct HomePage {
     this.colors = PageTheme.compute(this.themeMode)
   }
 
-  private onClockFormatChanged(): void {
-    // Re-render is handled by the @StorageLink.
+  private onClockFormatChanged(): void { // Re-render is handled by the @StorageLink.
     this.refreshNext3Days()
   }
 
@@ -3877,14 +3659,22 @@ export struct HomePage {
   }
 
   private async onLanguageChanged(): Promise<void> {
-    this.currentLanguage = this.appLanguage
+    const newLanguage = this.appLanguage
+
+    if (newLanguage.length === 0) {
+      return
+    }
+
+    this.currentLanguage = newLanguage
+
+    this.refreshHijriDate()
+    this.refreshRamadan()
     this.refreshNext3Days()
+
     this.prayerProgress = ProgressHelper.getPrayerProgress(this.currentLanguage)
 
-    // Add await here
     await this.refreshDashboard()
-
-    this.loadSettingsAndLocation()
+    await this.loadSettingsAndLocation()
   }
 
   private async onLocationVersionChanged(): Promise<void> {
@@ -3893,8 +3683,7 @@ export struct HomePage {
   }
 
   private onEventPerspectiveListener = (): void => {
-    this.upcomingEvents = DateHelper.getUpcomingImportantDates(
-      this.hijriOffset, SettingsHelper.getEventPerspective())
+    this.upcomingEvents = DateHelper.getUpcomingImportantDates(this.hijriOffset, SettingsHelper.getEventPerspective())
   };
 
   private onHijriOffsetChanged(): void {
@@ -3923,8 +3712,7 @@ export struct HomePage {
   };
 
   private async loadSettingsAndLocation(): Promise<void> {
-    if (this.settingsLoading) {
-      // A load is already in flight. Queue exactly one follow-up so
+    if (this.settingsLoading) { // A load is already in flight. Queue exactly one follow-up so
       // a second settings change during the same burst is not lost.
       this.settingsPending = true
       return
@@ -3953,8 +3741,7 @@ export struct HomePage {
     } finally {
       this.settingsLoading = false
       if (this.settingsPending) {
-        this.settingsPending = false
-        // Fire-and-forget; the second pass will complete on its own.
+        this.settingsPending = false // Fire-and-forget; the second pass will complete on its own.
         this.loadSettingsAndLocation()
       }
     }
@@ -3962,8 +3749,8 @@ export struct HomePage {
 
   private async refreshTasbihData(): Promise<void> {
     const loaded = await TasbihStorage.load(TasbihManager.createDefaults())
-    this.tasbihToday = ProgressHelper.getTasbihTodayProgress(loaded.tasbihs)
-    // Reload bound tasbihs too — the version bump fires when the
+    this.tasbihToday = ProgressHelper.getTasbihTodayProgress(
+      loaded.tasbihs) // Reload bound tasbihs too — the version bump fires when the
     // user increments on the Tasbih tab, and this is what makes the
     // Home card reflect the new counts in real time.
     this.boundTasbihs = loaded.tasbihs.filter((t: Tasbih) => t.boundPrayerIds && t.boundPrayerIds.length > 0)
@@ -3984,8 +3771,7 @@ export struct HomePage {
     const order: string[] = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha']
     const groups: PrayerGroupData[] = []
 
-    for (const prayerId of order) {
-      // Collect tasbihs bound to this prayer.
+    for (const prayerId of order) { // Collect tasbihs bound to this prayer.
       const boundForPrayer: Tasbih[] = []
       for (const t of this.boundTasbihs) {
         const bound = t.boundPrayerIds || []
@@ -4085,52 +3871,48 @@ export struct HomePage {
       return
     }
 
-    const template: PrayerModel[] = [
-      {
-        id: 'fajr',
-        name: 'Fajr',
-        arabicName: 'الفجر',
-        time: '--:--',
-        status: 'abbreviation',
-        checked: false
-      },
-      {
-        id: 'dhuhr',
-        name: 'Dhuhr',
-        arabicName: 'الظهر',
-        time: '--:--',
-        status: 'abbreviation',
-        checked: false
-      },
-      {
-        id: 'asr',
-        name: 'Asr',
-        arabicName: 'العصر',
-        time: '--:--',
-        status: 'abbreviation',
-        checked: false
-      },
-      {
-        id: 'maghrib',
-        name: 'Maghrib',
-        arabicName: 'المغرب',
-        time: '--:--',
-        status: 'abbreviation',
-        checked: false
-      },
-      {
-        id: 'isha',
-        name: 'Isha',
-        arabicName: 'العشاء',
-        time: '--:--',
-        status: 'abbreviation',
-        checked: false
-      }]
+    const template: PrayerModel[] = [{
+      id: 'fajr',
+      name: 'Fajr',
+      arabicName: 'الفجر',
+      time: '--:--',
+      status: 'abbreviation',
+      checked: false
+    }, {
+      id: 'dhuhr',
+      name: 'Dhuhr',
+      arabicName: 'الظهر',
+      time: '--:--',
+      status: 'abbreviation',
+      checked: false
+    }, {
+      id: 'asr',
+      name: 'Asr',
+      arabicName: 'العصر',
+      time: '--:--',
+      status: 'abbreviation',
+      checked: false
+    }, {
+      id: 'maghrib',
+      name: 'Maghrib',
+      arabicName: 'المغرب',
+      time: '--:--',
+      status: 'abbreviation',
+      checked: false
+    }, {
+      id: 'isha',
+      name: 'Isha',
+      arabicName: 'العشاء',
+      time: '--:--',
+      status: 'abbreviation',
+      checked: false
+    }]
 
     const prayers = PrayerManager.loadStateForDate(PrayerManager.getDateKeyForDate(new Date()), template, new Date())
 
-    const hdr = HomeController.buildTodayHeader(this.latitude, this.longitude, this.calcMethod, this.asrRule,
-      this.highLatRule, this.offsets, prayers, this.advanced)
+    const hdr =
+      HomeController.buildTodayHeader(this.latitude, this.longitude, this.calcMethod, this.asrRule, this.highLatRule,
+        this.offsets, prayers, this.advanced)
     if (!hdr) {
       return
     }
@@ -4165,8 +3947,9 @@ export struct HomePage {
     }
 
     try {
-      const times = PrayerTimeCalculator.calculateWithDeviceTimezone(targetDate, this.latitude, this.longitude,
-        this.calcMethod, this.asrRule, this.highLatRule, this.advanced)
+      const times =
+        PrayerTimeCalculator.calculateWithDeviceTimezone(targetDate, this.latitude, this.longitude, this.calcMethod,
+          this.asrRule, this.highLatRule, this.advanced)
 
       const imsak = PrayerManager.offsetTime(times.imsak, this.offsets.fajr)
       const maghrib = PrayerManager.offsetTime(times.maghrib, this.offsets.maghrib)
@@ -4186,8 +3969,7 @@ export struct HomePage {
     this.hijriDateString = DateHelper.getFormattedHijriDateFor(shifted)
   }
 
-  private refreshRamadan(): void {
-    // Always refresh eidInfo — it is independent of ramadanInfo and
+  private refreshRamadan(): void { // Always refresh eidInfo — it is independent of ramadanInfo and
     // gates the Home EidCard. Must run before the ramadanInfo early-
     // return below, or the Eid card stays hidden when ramadanInfo
     // is null (which is exactly the case during Shawwal 1-3).
@@ -4236,16 +4018,13 @@ export struct HomePage {
     return this.qadaSummary !== null && this.qadaSummary.remaining > 0
   }
 
-  private shouldShowQadaCard(): boolean {
-    // Do not show during Eid — the Eid card owns that slot.
+  private shouldShowQadaCard(): boolean { // Do not show during Eid — the Eid card owns that slot.
     if (this.eidInfo !== null) {
       return false
-    }
-    // Do not show during active Ramadan — logging is gated.
+    } // Do not show during active Ramadan — logging is gated.
     if (this.isCurrentlyInRamadan()) {
       return false
-    }
-    // Do not show during the 60-day pre-Ramadan preview window.
+    } // Do not show during the 60-day pre-Ramadan preview window.
     // During this phase the Ramadan countdown card is the primary
     // message ("prepare for Ramadan"); the Qada banner would
     // compete with it. The user can still log make-ups via
@@ -4311,8 +4090,9 @@ export struct HomePage {
         const date = new Date(startDate)
         date.setDate(date.getDate() + i)
 
-        const times = PrayerTimeCalculator.calculateWithDeviceTimezone(date, this.latitude, this.longitude,
-          this.calcMethod, this.asrRule, this.highLatRule, this.advanced)
+        const times =
+          PrayerTimeCalculator.calculateWithDeviceTimezone(date, this.latitude, this.longitude, this.calcMethod,
+            this.asrRule, this.highLatRule, this.advanced)
 
         const shortHijri = `${i + 1} ${ramadanName}`
         const shortGregorian = `${date.getDate()}/${date.getMonth() + 1}`
@@ -4685,8 +4465,8 @@ export struct HomePage {
 
     const pending = t.dhikrs.find((d) => (d.dailyTotal ?? d.count) < d.target)
     if (pending) {
-      const dhikrName = pending.transliterationKey
-        ? L.get(pending.transliterationKey, this.currentLanguage) : pending.transliteration
+      const dhikrName =
+        pending.transliterationKey ? L.get(pending.transliterationKey, this.currentLanguage) : pending.transliteration
       const total = pending.dailyTotal ?? pending.count
       const left = pending.target - total
       return `${prayerName} · ${dhikrName} (${left} left)`
@@ -4704,8 +4484,7 @@ export struct HomePage {
     }
     if (days === 1) {
       return this.tr('home_event_tomorrow')
-    }
-    // Arabic dual form ("يومان") implies "two" and takes no numeral.
+    } // Arabic dual form ("يومان") implies "two" and takes no numeral.
     if (this.currentLanguage === 'ar' && days === 2) {
       return this.tr('home_days_dual')
     }
@@ -4728,8 +4507,7 @@ export struct HomePage {
     const localized = L.get(key, this.appLanguage)
 
     // L.get returns the key itself if not found
-    if (localized === key) {
-      // Fallback: uppercase the raw string (works for English, safe for others)
+    if (localized === key) { // Fallback: uppercase the raw string (works for English, safe for others)
       return auth.toUpperCase()
     }
 
@@ -4773,8 +4551,7 @@ export struct HomePage {
     return c
   }
 
-  private handleAuthenticityTap(task: RecitationTask): void {
-    // 1. Try to navigate to the Hadith if evidence exists
+  private handleAuthenticityTap(task: RecitationTask): void { // 1. Try to navigate to the Hadith if evidence exists
     if (task.evidence && task.evidence.length > 0) {
       const primaryEvidence = task.evidence[0]
       const colId = this.getCanonicalCollection(primaryEvidence.collection)
@@ -4788,8 +4565,8 @@ export struct HomePage {
     }
 
     // 2. Fallback: Show the localized dialog
-    let evidenceText = task.reference
-    // (Fallback logic in case evidence exists but wasn't caught above, though unlikely)
+    let evidenceText =
+      task.reference // (Fallback logic in case evidence exists but wasn't caught above, though unlikely)
 
     promptAction.showDialog({
       title: L.get('hadith_evidence_title', this.currentLanguage),
@@ -4821,9 +4598,7 @@ export struct HomePage {
     const title = L.get('hadith_evidence_title', this.currentLanguage)
     const msg = src.display || src.id || 'Unknown Source'
     promptAction.showDialog({
-      title: title,
-      message: msg,
-      buttons: [{ text: L.get('ok', this.currentLanguage), color: this.colors.accentGold }]
+      title: title, message: msg, buttons: [{ text: L.get('ok', this.currentLanguage), color: this.colors.accentGold }]
     })
   }
 }

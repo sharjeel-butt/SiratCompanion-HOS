@@ -6,7 +6,8 @@ import {
   CalculationMethod,
   DailyPrayerTimes,
   HighLatitudeRule,
-  PrayerTimeCalculator
+  PrayerTimeCalculator,
+  PrayerValidityPolicy
 } from './PrayerTimeCalculator'
 import { PrayerManager } from './PrayerManager'
 import { PrayerOffsets, SettingsHelper } from '../settings/SettingsHelper'
@@ -83,7 +84,7 @@ export class HomeController {
       const withStatus: PrayerModel[] = PrayerManager.updateStatuses(withOffsets, date, offsetHours)
       const prayers: PrayerModel[] = withStatus.map((p: PrayerModel): PrayerModel => {
 
-        const windowEnd = PrayerTimeCalculator.getPrayerWindowEnd(p.name, times, advanced)
+        const windowEnd = PrayerTimeCalculator.getPrayerWindowEnd(p.name, times, PrayerValidityPolicy.STANDARD)
 
         const preferredUntil = p.name === 'Isha' && advanced.midnight === MidnightMethod.JAFARI ? times.midnight : ''
 
@@ -175,7 +176,7 @@ export class HomeController {
 
         preferredUntil = PrayerTimeCalculator.getPreferredPrayerWindowEnd(current.name, times)
 
-        validUntil = PrayerTimeCalculator.getPrayerWindowEnd(current.name, times, advanced)
+        validUntil = PrayerTimeCalculator.getPrayerWindowEnd(current.name, times, PrayerValidityPolicy.STANDARD)
 
         validUntilTomorrow = current.name === 'Isha' && advanced.midnight === MidnightMethod.JAFARI
       }

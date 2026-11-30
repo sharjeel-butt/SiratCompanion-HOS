@@ -27,6 +27,10 @@ export enum HighLatitudeRule {
   NONE = 'None', MIDDLE_OF_NIGHT = 'MiddleOfNight', ONE_SEVENTH = 'OneSeventh', ANGLE_BASED = 'AngleBased', PROPORTIONAL_DEPRESSION = 'ProportionalDepression'
 }
 
+export enum PrayerValidityPolicy {
+  STANDARD = 'Standard', EXTENDED_TO_FAJR = 'ExtendedToFajr'
+}
+
 export interface HighLatRuleOption {
   value: HighLatitudeRule
   label: string
@@ -40,12 +44,9 @@ export interface DailyPrayerTimes {
   asr: string
   maghrib: string
   isha: string
-
   sunrise: string
   sunset: string
-
   imsak: string
-
   firstThird: string
   midnight: string
   lastThird: string
@@ -64,9 +65,7 @@ export interface DailyPrayerTimes {
   maghribValidUntil: string
   ishaValidUntilMidnight: string
   ishaValidUntilFajr: string
-
   date: Date
-
   methodUsed: string
   asrRuleUsed: string
 }
@@ -102,6 +101,7 @@ class Astronomy {
 // ---- Main Calculator ----
 
 export class PrayerTimeCalculator {
+  private static readonly MAGHRIB_EARLY_WINDOW_MINUTES: number = 30
   // ============================================================
   // PREDEFINED METHODS (Conventions)
   // ============================================================
@@ -324,9 +324,7 @@ export class PrayerTimeCalculator {
     // --- Umm al-Qura Ramadan Rule ---
     let effectiveIshaInterval = params.ishaInterval
     if (method ===
-      CalculationMethod.UMM_AL_QURA) { // The user's Hijri offset shifts their entire Hijri calendar. // Apply it here so that the "Ramadan" window during which Isha // is extended matches the month the user actually sees on the // Home header and the calendar page. Without this, a user who
-      // has offset +2 would see Isha at 90 min for 2–3 days after
-      // their own 1 Ramadan, until Umm al-Qura catches up.
+      CalculationMethod.UMM_AL_QURA) { // The user's Hijri offset shifts their entire Hijri calendar. // Apply it here so that the "Ramadan" window during which Isha // is extended matches the month the user actually sees on the // Home header and the calendar page. Without this, a user who // has offset +2 would see Isha at 90 min for 2–3 days after // their own 1 Ramadan, until Umm al-Qura catches up.
       let offsetDays = 0
       try {
         const stored = AppStorage.get<number>(STORAGE_KEY_HIJRI_OFFSET)
@@ -409,8 +407,7 @@ export class PrayerTimeCalculator {
       const fajrUTC =
         PrayerTimeCalculator.calculateTimeForAltitude(date, latitude, longitude, dec, eot, -params.fajrAngle, false)
       fajr = PrayerTimeCalculator.dateFromUTCHours(date, fajrUTC + timezoneOffset)
-    } else { // The sun never reaches the Fajr altitude today and no polar resolution // applies. calculateTimeForAltitude() clamps its hour angle to ±1 in that // case, which would place Fajr at solar noon and then jump by hours on the // day the angle becomes unreachable. Fall back to the middle of the night
-      // when the user selected no rule; an explicit rule is used as-is.
+    } else { // The sun never reaches the Fajr altitude today and no polar resolution // applies. calculateTimeForAltitude() clamps its hour angle to ±1 in that // case, which would place Fajr at solar noon and then jump by hours on the // day the angle becomes unreachable. Fall back to the middle of the night // when the user selected no rule; an explicit rule is used as-is.
       const fajrFallbackRule = highLatRule === HighLatitudeRule.NONE ? HighLatitudeRule.MIDDLE_OF_NIGHT : highLatRule
       fajr = PrayerTimeCalculator.applyHighLatFallback(sunrise, nightMs, params.fajrAngle, fajrFallbackRule, true)
     }
@@ -439,8 +436,7 @@ export class PrayerTimeCalculator {
 
       if (asrPolarUTC !== null) {
         asr = PrayerTimeCalculator.dateFromUTCHours(date, asrPolarUTC + timezoneOffset)
-      } else { // 2. Last resort — place Asr at two-thirds of the //    Dhuhr → sunset interval. This preserves the correct //    ordering (Dhuhr < Asr < Maghrib) at every latitude //    without requiring a "night" quantity for the
-        //    afternoon prayer.
+      } else { // 2. Last resort — place Asr at two-thirds of the //    Dhuhr → sunset interval. This preserves the correct //    ordering (Dhuhr < Asr < Maghrib) at every latitude //    without requiring a "night" quantity for the //    afternoon prayer.
         const dhuhrMs: number = dhuhr.getTime()
         const sunsetMs: number = sunset.getTime()
         asr = new Date(dhuhrMs + (sunsetMs - dhuhrMs) * (2 / 3))
@@ -497,6 +493,8 @@ export class PrayerTimeCalculator {
       }
     }
 
+    const maghribPreferredUntil = PrayerTimeCalculator.calculateMaghribPreferredUntil(maghrib, isha)
+
     // ---- Imsak (Fajr − 10 min) ----
     const imsak = new Date(fajr)
     imsak.setMinutes(imsak.getMinutes() - 10)
@@ -524,41 +522,52 @@ export class PrayerTimeCalculator {
     const roundFn = PrayerTimeCalculator.rounderFor(advanced.rounding)
 
     return {
+      // Prayer entry times
       fajr: roundFn(fajr),
       dhuhr: roundFn(dhuhr),
       asr: roundFn(asr),
       maghrib: roundFn(maghrib),
-      isha: roundFn(isha), // Preferred
+      isha: roundFn(isha),
 
+      // Preferred windows
+      //
+      // Fajr: current calculator policy uses sunrise.
+      // Dhuhr: until Asr begins.
+      // Asr: current calculator policy uses sunset.
+      // Maghrib: explicitly documented early-window policy.
+      // Isha: until calculated Islamic midnight.
       fajrPreferredUntil: roundFn(sunrise),
-
       dhuhrPreferredUntil: roundFn(asr),
-
       asrPreferredUntil: roundFn(maghrib),
-
-      maghribPreferredUntil: roundFn(isha),
-
+      maghribPreferredUntil: roundFn(maghribPreferredUntil),
       ishaPreferredUntil: roundFn(midnight),
 
-      // Validity
-
+      // Absolute validity boundaries
       fajrValidUntil: roundFn(sunrise),
 
-      dhuhrValidUntil: roundFn(maghrib),
+      // In the normal sequential prayer schedule, Dhuhr ends when
+      // the selected Asr calculation begins.
+      dhuhrValidUntil: roundFn(asr),
 
+      // Asr remains valid until sunset/Maghrib.
       asrValidUntil: roundFn(maghrib),
 
+      // Maghrib remains valid until Isha begins.
       maghribValidUntil: roundFn(isha),
 
+      // Preserve both Isha endpoints so the caller can apply an
+      // explicit validity policy.
       ishaValidUntilMidnight: roundFn(midnight),
-
       ishaValidUntilFajr: roundFn(tomorrowFajr),
+
+      // Sun and night information
       sunrise: roundFn(sunrise),
       sunset: roundFn(sunset),
       imsak: roundFn(imsak),
       firstThird: roundFn(firstThird),
       midnight: roundFn(midnight),
       lastThird: roundFn(lastThird),
+
       date: new Date(date),
       methodUsed: params.methodName,
       asrRuleUsed: effectiveAsrRule === AsrShadowRule.STANDARD ? 'Standard' : 'Hanafi'
@@ -816,22 +825,60 @@ export class PrayerTimeCalculator {
   }
 
   static isPrayerWindowExpired(prayerName: string, currentTime: string, times: DailyPrayerTimes,
-    advanced: AdvancedCalcSettings): boolean {
+    validityPolicy: PrayerValidityPolicy = PrayerValidityPolicy.STANDARD): boolean {
+    const normalizedPrayer = prayerName.trim().toLowerCase()
 
-    const expiryTime = PrayerTimeCalculator.getPrayerWindowEnd(prayerName, times, advanced)
+    const expiryTime = PrayerTimeCalculator.getPrayerWindowEnd(normalizedPrayer, times, validityPolicy)
 
-    return PrayerTimeCalculator.timeToMinutes(currentTime) >= PrayerTimeCalculator.timeToMinutes(expiryTime)
+    if (expiryTime.length === 0) {
+      return false
+    }
+
+    let prayerStart = ''
+
+    switch (normalizedPrayer) {
+      case 'fajr':
+        prayerStart = times.fajr
+        break
+
+      case 'dhuhr':
+      case 'zuhr':
+      case 'jummah':
+      case 'jumuah':
+        prayerStart = times.dhuhr
+        break
+
+      case 'asr':
+        prayerStart = times.asr
+        break
+
+      case 'maghrib':
+        prayerStart = times.maghrib
+        break
+
+      case 'isha':
+        prayerStart = times.isha
+        break
+
+      default:
+        return false
+    }
+
+    return PrayerTimeCalculator.isTimeAtOrAfterWithinWindow(currentTime, prayerStart, expiryTime)
   }
 
-  static getPrayerWindowEnd(prayerName: string, times: DailyPrayerTimes, advanced: AdvancedCalcSettings): string {
+  static getPrayerWindowEnd(prayerName: string, times: DailyPrayerTimes,
+    validityPolicy: PrayerValidityPolicy = PrayerValidityPolicy.STANDARD): string {
+    const normalizedPrayer = prayerName.trim().toLowerCase()
 
-    switch (prayerName.toLowerCase()) {
-
+    switch (normalizedPrayer) {
       case 'fajr':
         return times.fajrValidUntil
 
       case 'dhuhr':
+      case 'zuhr':
       case 'jummah':
+      case 'jumuah':
         return times.dhuhrValidUntil
 
       case 'asr':
@@ -841,7 +888,11 @@ export class PrayerTimeCalculator {
         return times.maghribValidUntil
 
       case 'isha':
-        return advanced.midnight === MidnightMethod.JAFARI ? times.ishaValidUntilFajr : times.ishaValidUntilMidnight
+        if (validityPolicy === PrayerValidityPolicy.EXTENDED_TO_FAJR) {
+          return times.ishaValidUntilFajr
+        }
+
+        return times.ishaValidUntilMidnight
 
       default:
         return ''
@@ -849,14 +900,16 @@ export class PrayerTimeCalculator {
   }
 
   static getPreferredPrayerWindowEnd(prayerName: string, times: DailyPrayerTimes): string {
+    const normalizedPrayer = prayerName.trim().toLowerCase()
 
-    switch (prayerName.toLowerCase()) {
-
+    switch (normalizedPrayer) {
       case 'fajr':
         return times.fajrPreferredUntil
 
       case 'dhuhr':
+      case 'zuhr':
       case 'jummah':
+      case 'jumuah':
         return times.dhuhrPreferredUntil
 
       case 'asr':
@@ -871,5 +924,44 @@ export class PrayerTimeCalculator {
       default:
         return ''
     }
+  }
+
+  private static calculateMaghribPreferredUntil(maghrib: Date, isha: Date): Date {
+    const preferredEnd = new Date(maghrib.getTime() + PrayerTimeCalculator.MAGHRIB_EARLY_WINDOW_MINUTES * 60 * 1000)
+    if (preferredEnd.getTime() > isha.getTime()) {
+      return new Date(isha)
+    }
+
+    return preferredEnd
+  }
+
+  private static isTimeAtOrAfterWithinWindow(currentTime: string, windowStart: string, windowEnd: string): boolean {
+    const currentMinutes = PrayerTimeCalculator.timeToMinutes(currentTime)
+
+    const startMinutes = PrayerTimeCalculator.timeToMinutes(windowStart)
+
+    const endMinutes = PrayerTimeCalculator.timeToMinutes(windowEnd)
+
+    let normalizedCurrent = currentMinutes
+    let normalizedEnd = endMinutes
+
+    // If the ending clock time is earlier than the starting clock
+    // time, the window crosses midnight.
+    //
+    // Example:
+    //   Isha:       8:00 PM = 1200
+    //   Fajr:       5:00 AM = 300
+    //
+    // Normalize tomorrow's Fajr to 1740.
+    if (normalizedEnd <= startMinutes) {
+      normalizedEnd += 24 * 60
+
+      // A post-midnight current time belongs to the following day.
+      if (normalizedCurrent < startMinutes) {
+        normalizedCurrent += 24 * 60
+      }
+    }
+
+    return normalizedCurrent >= normalizedEnd
   }
 }
