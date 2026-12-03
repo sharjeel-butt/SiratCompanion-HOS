@@ -12,6 +12,8 @@ export class RawPaths {
   static readonly CORE_DB: string = 'core/core.db.gz'
   static readonly QURAN_VERSION: string = 'quran/VERSION'
   static readonly QURAN_DB: string = 'quran/quran.db.gz'
+  static readonly QURAN_RENDERING_VERSION: string = 'quran/rendering/VERSION'
+  static readonly QURAN_RENDERING_DB: string = 'quran/rendering/quran_rendering.db.gz'
   static readonly QURAN_RECITATIONS_RAW: string = 'quran/recitations_raw.json'
   static readonly DUA_KEYWORD_MAP = 'duas/catalog/dua_keyword_map.json'
   static readonly DUA_CATEGORIES = 'duas/catalog/categories.json'

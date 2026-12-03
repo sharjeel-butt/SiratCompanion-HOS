@@ -3,6 +3,7 @@
 import { font } from '@kit.ArkUI'
 import { AppLogger } from '../../app/AppLogger'
 import { FontPaths } from '../../common/FontPaths'
+import { STORAGE_KEY_ARABIC_FONT, STORAGE_KEY_LANGUAGE, STORAGE_KEY_TRANSLATION_FONT } from '../../common/StorageKeys'
 
 /**
  * Per-language typography metrics.
@@ -118,6 +119,7 @@ export class TypographyHelper {
   static readonly SURAH_HEADER_FONT_SIZE: number = 26
   static readonly FONT_AUTO = 'auto'
   static readonly FONT_AMIRI = 'Amiri'
+  static readonly FONT_AMIRI_BOLD = 'Amiri-Bold'
   static readonly FONT_AMIRI_QURAN = 'AmiriQuran'
   static readonly FONT_HAFS = 'HafsArabic'
   static readonly FONT_NASTALIQ = 'JameelNoori'
@@ -127,89 +129,55 @@ export class TypographyHelper {
   static readonly FONT_WARSH = 'KFGQPCWarsh'
   static readonly FONT_SCHEHERAZADE = 'ScheherazadeNew'
   static readonly FONT_NOTONASKH = 'NotoNaskh'
+  static readonly FONT_OUTFIT = 'Outfit'
+  static readonly FONT_NOTO_BENGALI = 'NotoSansBengali'
+  static readonly FONT_NOTO_SC = 'NotoSansSC'
+  static readonly FONT_OUTFIT_BOLD = 'Outfit-Bold'
+  static readonly FONT_QURAN_UTHMANI = 'QuranUthmaniHafs'
+  static readonly FONT_QURAN_INDOPAK = 'QuranIndopakNastaleeq'
+
+  /** Fonts intended for Hadith, duas, Arabic UI and other non-Quran Arabic text. */
+  static getGeneralArabicFontOptions(): string[] {
+    return [TypographyHelper.FONT_AUTO, TypographyHelper.FONT_AMIRI, TypographyHelper.FONT_NASTALIQ,
+      TypographyHelper.FONT_NOTO_NASTALIQ, TypographyHelper.FONT_SCHEHERAZADE, TypographyHelper.FONT_NOTONASKH]
+  }
+
+  /** Fonts intended for translated text. Quran-script fonts are deliberately excluded. */
+  static getTranslationFontOptions(): string[] {
+    return [TypographyHelper.FONT_AUTO, TypographyHelper.FONT_OUTFIT, TypographyHelper.FONT_NOTO_NASTALIQ,
+      TypographyHelper.FONT_NOTO_BENGALI, TypographyHelper.FONT_NOTO_SC, TypographyHelper.FONT_NASTALIQ]
+  }
 
   /**
    * Register custom fonts. Call this once in EntryAbility.
    */
   static init(): void {
-    try {
-      const fonts: font.FontOptions[] =
-        [// ========================================================// LATIN// ========================================================
-
-          {
-            familyName: 'Outfit', familySrc: $rawfile(FontPaths.OUTFIT)
-          }, {
-          familyName: 'Outfit-Bold', familySrc: $rawfile(FontPaths.OUTFIT_BOLD)
-        },
-
-          // ========================================================
-          // BENGALI
-          // ========================================================
-
-          {
-            familyName: 'NotoSansBengali', familySrc: $rawfile(FontPaths.NOTO_SANS_BENGALI)
-          },
-
-          // ========================================================
-          // CHINESE
-          // ========================================================
-
-          {
-            familyName: 'NotoSansSC', familySrc: $rawfile(FontPaths.NOTO_SANS_SC)
-          },
-
-          // ========================================================
-          // URDU
-          // ========================================================
-
-          {
-            familyName: 'NotoNastaliqUrdu', familySrc: $rawfile(FontPaths.NOTO_NASTALIQ_URDU)
-          },
-
-          {
-            familyName: 'JameelNoori', familySrc: $rawfile(FontPaths.JAMEEL_NOORI)
-          },
-
-          // ========================================================
-          // ARABIC
-          // ========================================================
-
-          {
-            familyName: 'Amiri', familySrc: $rawfile(FontPaths.AMIRI)
-          },
-
-          {
-            familyName: 'Amiri-Bold', familySrc: $rawfile(FontPaths.AMIRI_BOLD)
-          },
-
-          {
-            familyName: 'AmiriQuran', familySrc: $rawfile(FontPaths.AMIRI_QURAN)
-          },
-
-          {
-            familyName: 'ScheherazadeNew', familySrc: $rawfile(FontPaths.SCHEHERAZADE_NEW)
-          },
-
-          {
-            familyName: 'NotoNaskh', familySrc: $rawfile(FontPaths.NOTO_NASKH_ARABIC)
-          },
-
-          {
-            familyName: 'HafsArabic', familySrc: $rawfile(FontPaths.HAFS_ARABIC)
-          },
-
-          {
-            familyName: 'LPMQIsepMisbah', familySrc: $rawfile(FontPaths.LPMQ_ISEP_MISBAH)
-          },
-
-          {
-            familyName: 'KFGQPCWarsh', familySrc: $rawfile(FontPaths.KFGQPC_WARSH)
-          },
-
-          {
-            familyName: 'QPC_Hafs', familySrc: $rawfile(FontPaths.QPC_HAFS)
-          }]
-
+    try { // Quran rendering: selected only through the Quran-script preference.
+      const quranFonts: font.FontOptions[] =
+        [{ familyName: TypographyHelper.FONT_QURAN_UTHMANI, familySrc: $rawfile(FontPaths.QURAN_UTHMANI_HAFS) },
+          { familyName: TypographyHelper.FONT_QURAN_INDOPAK, familySrc: $rawfile(FontPaths.QURAN_INDOPAK_NASTALEEQ) },
+          { familyName: TypographyHelper.FONT_AMIRI_QURAN, familySrc: $rawfile(FontPaths.AMIRI_QURAN) },
+          { familyName: TypographyHelper.FONT_HAFS, familySrc: $rawfile(FontPaths.HAFS_ARABIC) },
+          { familyName: TypographyHelper.FONT_QPC_HAFS, familySrc: $rawfile(FontPaths.QPC_HAFS) },
+          { familyName: TypographyHelper.FONT_KEMENAG, familySrc: $rawfile(FontPaths.LPMQ_ISEP_MISBAH) }, {
+            familyName: TypographyHelper.FONT_WARSH,
+            familySrc: $rawfile(FontPaths.KFGQPC_WARSH)
+          }] // General Arabic content: Hadith, duas and Arabic UI text.
+      const arabicContentFonts: font.FontOptions[] =
+        [{ familyName: TypographyHelper.FONT_AMIRI, familySrc: $rawfile(FontPaths.AMIRI) },
+          { familyName: TypographyHelper.FONT_AMIRI_BOLD, familySrc: $rawfile(FontPaths.AMIRI_BOLD) },
+          { familyName: TypographyHelper.FONT_SCHEHERAZADE, familySrc: $rawfile(FontPaths.SCHEHERAZADE_NEW) }, {
+            familyName: TypographyHelper.FONT_NOTONASKH,
+            familySrc: $rawfile(FontPaths.NOTO_NASKH_ARABIC)
+          }] // Translation and application UI fonts.
+      const translationFonts: font.FontOptions[] =
+        [{ familyName: TypographyHelper.FONT_OUTFIT, familySrc: $rawfile(FontPaths.OUTFIT) },
+          { familyName: TypographyHelper.FONT_OUTFIT_BOLD, familySrc: $rawfile(FontPaths.OUTFIT_BOLD) },
+          { familyName: TypographyHelper.FONT_NOTO_BENGALI, familySrc: $rawfile(FontPaths.NOTO_SANS_BENGALI) },
+          { familyName: TypographyHelper.FONT_NOTO_SC, familySrc: $rawfile(FontPaths.NOTO_SANS_SC) },
+          { familyName: TypographyHelper.FONT_NOTO_NASTALIQ, familySrc: $rawfile(FontPaths.NOTO_NASTALIQ_URDU) },
+          { familyName: TypographyHelper.FONT_NASTALIQ, familySrc: $rawfile(FontPaths.JAMEEL_NOORI) }]
+      const fonts: font.FontOptions[] = quranFonts.concat(arabicContentFonts).concat(translationFonts)
       fonts.forEach((fontOption: font.FontOptions) => {
         font.registerFont(fontOption)
       })
@@ -300,24 +268,25 @@ export class TypographyHelper {
   // ============================================================
 
   static getTranslationFont(lang: string, isBold: boolean = false): string {
-    const pref = AppStorage.get<string>('translation_font_family') ?? 'auto'
+    const pref = AppStorage.get<string>(STORAGE_KEY_TRANSLATION_FONT) ?? 'auto'
 
     if (pref !== 'auto') {
-      return isBold ? `${pref}-Bold, ${pref}, sans-serif` : `${pref}, sans-serif`
+      const resolved = isBold ? TypographyHelper.getBoldFontFamily(pref) : pref
+      return `${resolved}, ${pref}, sans-serif`
     }
 
     // Auto-Detect logic
     if (lang === 'bn') {
-      return 'NotoSansBengali, sans-serif'
+      return `${TypographyHelper.FONT_NOTO_BENGALI}, sans-serif`
     }
     if (lang === 'zh') {
-      return 'NotoSansSC, sans-serif'
+      return `${TypographyHelper.FONT_NOTO_SC}, sans-serif`
     }
     if (lang === 'ur') {
-      return 'NotoNastaliqUrdu, sans-serif'
+      return `${TypographyHelper.FONT_NOTO_NASTALIQ}, sans-serif`
     }
 
-    return isBold ? 'Outfit-Bold, sans-serif' : 'Outfit, sans-serif'
+    return isBold ? `${TypographyHelper.FONT_OUTFIT_BOLD}, sans-serif` : `${TypographyHelper.FONT_OUTFIT}, sans-serif`
   }
 
   // ============================================================
@@ -325,40 +294,42 @@ export class TypographyHelper {
   // ============================================================
 
   static getArabicFont(isQuran: boolean = false, activeScript: string = ''): string {
-    const pref = AppStorage.get<string>('arabic_font_family') ?? 'auto'
+    const pref = AppStorage.get<string>(STORAGE_KEY_ARABIC_FONT) ?? 'auto'
 
     if (pref !== 'auto') {
-      return `${pref}, AmiriQuran, Amiri, sans-serif`
+      return `${pref}, ${TypographyHelper.FONT_AMIRI_QURAN}, ${TypographyHelper.FONT_AMIRI}, sans-serif`
     }
 
     // Auto-Detect logic based on language and context
-    const lang = AppStorage.get<string>('app_language') ?? 'en'
+    const lang = AppStorage.get<string>(STORAGE_KEY_LANGUAGE) ?? 'en'
 
     if (isQuran) {
       if (activeScript === 'indopak') {
-        return 'JameelNoori, NotoNastaliqUrdu, sans-serif'
+        return `${TypographyHelper.FONT_NASTALIQ}, ${TypographyHelper.FONT_NOTO_NASTALIQ}, sans-serif`
       }
       if (activeScript === 'kemenag') {
-        return 'LPMQIsepMisbah, sans-serif'
+        return `${TypographyHelper.FONT_KEMENAG}, sans-serif`
       }
       if (activeScript === 'warsh') {
-        return 'KFGQPCWarsh, AmiriQuran, sans-serif'
+        return `${TypographyHelper.FONT_WARSH}, ${TypographyHelper.FONT_AMIRI_QURAN}, sans-serif`
       }
 
       if (activeScript === 'uthmani' || activeScript === 'qpc-hafs' || activeScript.length === 0) {
-        return 'QPC_Hafs, AmiriQuran, sans-serif'
+        return `${TypographyHelper.FONT_QURAN_UTHMANI}, ${TypographyHelper.FONT_QPC_HAFS}, ` +
+          `${TypographyHelper.FONT_AMIRI_QURAN}, sans-serif`
       }
-      return 'QPC_Hafs, AmiriQuran, sans-serif'
+      return `${TypographyHelper.FONT_QURAN_UTHMANI}, ${TypographyHelper.FONT_QPC_HAFS}, ` +
+        `${TypographyHelper.FONT_AMIRI_QURAN}, sans-serif`
     }
 
     if (lang === 'ur') {
-      return 'JameelNoori, NotoNastaliqUrdu, sans-serif'
+      return `${TypographyHelper.FONT_NASTALIQ}, ${TypographyHelper.FONT_NOTO_NASTALIQ}, sans-serif`
     }
     if (lang === 'id') {
       return 'LPMQIsepMisbah, Amiri, sans-serif'
     }
 
-    return 'Amiri, HafsArabic, sans-serif'
+    return `${TypographyHelper.FONT_AMIRI}, ${TypographyHelper.FONT_HAFS}, sans-serif`
   }
 
   /**
@@ -375,7 +346,18 @@ export class TypographyHelper {
    * Legacy wrapper for Quran scripts.
    */
   static getQuranFontByScript(script: string): string {
-    return TypographyHelper.getArabicFont(true, script)
+    if (script === 'indopak') {
+      return `${TypographyHelper.FONT_QURAN_INDOPAK}, ${TypographyHelper.FONT_NASTALIQ}, ` +
+        `${TypographyHelper.FONT_NOTO_NASTALIQ}, sans-serif`
+    }
+    if (script === 'kemenag') {
+      return `${TypographyHelper.FONT_KEMENAG}, ${TypographyHelper.FONT_AMIRI_QURAN}, sans-serif`
+    }
+    if (script === 'warsh') {
+      return `${TypographyHelper.FONT_WARSH}, ${TypographyHelper.FONT_AMIRI_QURAN}, sans-serif`
+    }
+    return `${TypographyHelper.FONT_QURAN_UTHMANI}, ${TypographyHelper.FONT_QPC_HAFS}, ` +
+      `${TypographyHelper.FONT_AMIRI_QURAN}, sans-serif`
   }
 
   /**
@@ -383,41 +365,56 @@ export class TypographyHelper {
    * If 'auto', falls back to a script-appropriate default based on the UI language.
    */
   static getActiveArabicFont(isQuran: boolean = false, activeScript: string = ''): string {
-    const pref = AppStorage.get<string>('arabic_font_family') ?? 'auto'
+    const pref = AppStorage.get<string>(STORAGE_KEY_ARABIC_FONT) ?? 'auto'
 
     if (pref !== 'auto') { // User manually selected a font. Ensure fallbacks are appended.
-      return `${pref}, AmiriQuran, Amiri, sans-serif`
+      return `${pref}, ${TypographyHelper.FONT_AMIRI_QURAN}, ${TypographyHelper.FONT_AMIRI}, sans-serif`
     }
 
     // --- AUTO DETECT LOGIC ---
-    const lang = AppStorage.get<string>('app_language') ?? 'en'
+    const lang = AppStorage.get<string>(STORAGE_KEY_LANGUAGE) ?? 'en'
 
     // 1. Region-specific defaults
     if (lang === 'ur') { // Urdu users default to Nastaliq for general text, Naskh for Quran
-      return isQuran ? 'AmiriQuran, sans-serif' : 'JameelNoori, NotoNastaliqUrdu, sans-serif'
+      return isQuran ? `${TypographyHelper.FONT_AMIRI_QURAN}, sans-serif` :
+        `${TypographyHelper.FONT_NASTALIQ}, ${TypographyHelper.FONT_NOTO_NASTALIQ}, sans-serif`
     }
     if (lang === 'id') {
-      return isQuran ? 'AmiriQuran, LPMQIsepMisbah, sans-serif' : 'LPMQIsepMisbah, Amiri, sans-serif'
+      return isQuran ? `${TypographyHelper.FONT_AMIRI_QURAN}, ${TypographyHelper.FONT_KEMENAG}, sans-serif` :
+        `${TypographyHelper.FONT_KEMENAG}, ${TypographyHelper.FONT_AMIRI}, sans-serif`
     }
 
     // 2. Context-specific defaults for everyone else
     if (isQuran) { // Respect the specific Quran script setting if provided
       if (activeScript === 'indopak') {
-        return 'JameelNoori, NotoNastaliqUrdu, sans-serif'
+        return `${TypographyHelper.FONT_NASTALIQ}, ${TypographyHelper.FONT_NOTO_NASTALIQ}, sans-serif`
       }
       if (activeScript === 'kemenag') {
-        return 'LPMQIsepMisbah, sans-serif'
+        return `${TypographyHelper.FONT_KEMENAG}, sans-serif`
       }
       if (activeScript === 'warsh') {
-        return 'KFGQPCWarsh, AmiriQuran, sans-serif'
+        return `${TypographyHelper.FONT_WARSH}, ${TypographyHelper.FONT_AMIRI_QURAN}, sans-serif`
       }
       if (activeScript === 'uthmani' || activeScript === 'qpc-hafs') {
-        return 'QPC_Hafs, AmiriQuran, sans-serif'
+        return `${TypographyHelper.FONT_QURAN_UTHMANI}, ${TypographyHelper.FONT_QPC_HAFS}, ` +
+          `${TypographyHelper.FONT_AMIRI_QURAN}, sans-serif`
       }
-      return 'AmiriQuran, sans-serif' // Standard fallback
+      return `${TypographyHelper.FONT_AMIRI_QURAN}, sans-serif` // Standard fallback
     }
 
     // General Arabic text (Hadith, Duas, UI)
-    return 'Amiri, HafsArabic, sans-serif'
+    return `${TypographyHelper.FONT_AMIRI}, ${TypographyHelper.FONT_HAFS}, sans-serif`
+  }
+
+  private static getBoldFontFamily(fontId: string): string {
+    if (fontId === TypographyHelper.FONT_AMIRI) {
+      return TypographyHelper.FONT_AMIRI_BOLD
+    }
+
+    if (fontId === TypographyHelper.FONT_OUTFIT) {
+      return TypographyHelper.FONT_OUTFIT_BOLD
+    }
+
+    return fontId
   }
 }

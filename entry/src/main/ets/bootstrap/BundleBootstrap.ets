@@ -8,7 +8,11 @@ import { relationalStore } from '@kit.ArkData'
 import { PreferencesHelper } from '../core/util/PreferencesHelper'
 import { AppLogger } from '../core/app/AppLogger'
 import { RawPaths } from '../core/common/RawPaths'
-import { STORAGE_KEY_CORE_DB_VERSION, STORAGE_KEY_QURAN_DB_VERSION } from '../core/common/StorageKeys'
+import {
+  STORAGE_KEY_CORE_DB_VERSION,
+  STORAGE_KEY_QURAN_DB_VERSION,
+  STORAGE_KEY_QURAN_RENDERING_DB_VERSION
+} from '../core/common/StorageKeys'
 
 /**
  * Eagerly extracts core.db and quran.db from rawfile on first launch
@@ -29,6 +33,8 @@ export class BundleBootstrap {
         RawPaths.CORE_VERSION)
       await BundleBootstrap.extractIfNeeded(context, RawPaths.QURAN_DB, 'quran/quran.db', STORAGE_KEY_QURAN_DB_VERSION,
         RawPaths.QURAN_VERSION)
+      await BundleBootstrap.extractIfNeeded(context, RawPaths.QURAN_RENDERING_DB, 'quran/quran_rendering.db',
+        STORAGE_KEY_QURAN_RENDERING_DB_VERSION, RawPaths.QURAN_RENDERING_VERSION)
     } catch (err) {
       const e: Error = err as Error
       AppLogger.warn('BundleBootstrap', `bootstrap failed: ${e.message}`)

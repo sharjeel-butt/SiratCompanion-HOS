@@ -7,6 +7,7 @@ import { SettingsHelper } from '../settings/SettingsHelper'
 import { PickerItem } from '../settings/SettingsModels'
 import { NotificationHelper } from '../core/notifications/NotificationHelper'
 import {
+  STORAGE_KEY_ACTIVE_QURAN_SCRIPT,
   STORAGE_KEY_APP_FOREGROUND_TICK,
   STORAGE_KEY_APP_THEME,
   STORAGE_KEY_ARABIC_FONT,
@@ -93,12 +94,14 @@ struct CustomizePage {
   @StorageLink(STORAGE_KEY_DUA_TRANSLATION_LANG) duaTransLang: string = 'default';
   @State showDuaLangPicker: boolean = false;
   @StorageLink(STORAGE_KEY_QURAN_TRANSLATION_LANG) quranTransLang: string = 'default';
+  @StorageLink(STORAGE_KEY_ACTIVE_QURAN_SCRIPT) quranScript: string = 'indopak';
   @StorageLink(STORAGE_KEY_HADITH_TRANSLATION_LANG) hadithTransLang: string = 'default';
-  @StorageLink(STORAGE_KEY_ARABIC_FONT) @Watch('onArabicFontChanged') arabicFont: string = 'auto';
-  @StorageLink(STORAGE_KEY_TRANSLATION_FONT) @Watch('onTransFontChanged') transFont: string = 'auto';
+  @StorageLink(STORAGE_KEY_ARABIC_FONT) arabicFont: string = 'auto';
+  @StorageLink(STORAGE_KEY_TRANSLATION_FONT) transFont: string = 'auto';
   @State showTransFontPicker: boolean = false;
   @State showArabicFontPicker: boolean = false;
   @State showQuranLangPicker: boolean = false;
+  @State showQuranScriptPicker: boolean = false;
   @State showHadithLangPicker: boolean = false;
   // ============================================================
   // UI STATE
@@ -328,6 +331,14 @@ struct CustomizePage {
           })
       }
 
+      if (this.showQuranScriptPicker) {
+        this.PickerOverlay(this.tr('quran_script_title'), $r('app.media.ic_quran'),
+          SettingsHelper.buildQuranScriptPickerItems(this.quranScript), (id: string) => {
+            this.pickQuranScript(id)
+          }, () => {
+            this.showQuranScriptPicker = false
+          })
+      }
       if (this.showQuranLangPicker) {
         this.PickerOverlay(this.tr('quran_translation_lang'), $r('app.media.ic_book'),
           this.buildTranslationLangItems(this.quranTransLang, true), (id: string) => {
@@ -560,10 +571,13 @@ struct CustomizePage {
         colors: this.colors, titleKey: 'subsection_language', currentLanguage: this.currentLanguage
       })
       this.LanguageRow()
-      this.QuranTranslationRow()
       this.HadithTranslationRow()
       this.DuaTranslationRow()
-      this.ClockFormatRow()
+      this.ClockFormatRow() // ============ Quran Viewing ============
+      SubsectionHeader({
+        colors: this.colors, titleKey: 'category_quran_reading', currentLanguage: this.currentLanguage
+      })
+      this.QuranViewingCard()
     }
     .width('100%')
     .padding(12)
@@ -573,6 +587,77 @@ struct CustomizePage {
     .margin({ bottom: 12 })
   }
 
+  @Builder
+  QuranViewingCard() {
+    Column() {
+      Row() {
+        Column() {
+          Text(this.tr('quran_script_title'))
+            .fontSize(15)
+            .fontColor(this.colors.textWhite)
+            .fontWeight(FontWeight.Medium)
+          Text(this.tr('quran_script_desc')).fontSize(11).fontColor(this.colors.textMuted).margin({ top: 2 })
+          Text(SettingsHelper.getQuranScriptLabel(this.quranScript))
+            .fontSize(12)
+            .fontColor(this.colors.accentGold)
+            .margin({ top: 6 })
+        }.alignItems(HorizontalAlign.Start).layoutWeight(1)
+
+        Image($r('app.media.ic_chevron_right'))
+          .width(16)
+          .height(16)
+          .fillColor(this.colors.accentGold)
+          .opacity(0.7)
+          .rotate({ angle: this.isRtl() ? 180 : 0 })
+      }
+      .width('100%')
+      .padding({
+        top: 14,
+        bottom: 14,
+        left: 16,
+        right: 16
+      })
+      .backgroundColor(this.colors.tintSubtle)
+      .borderRadius(12)
+      .margin({ bottom: 8 })
+      .onClick(() => {
+        this.showQuranScriptPicker = true
+      })
+
+      Column() {
+        Text(this.tr('quran_script_preview')).fontSize(11).fontColor(this.colors.textMuted).width('100%')
+        Text(this.quranScript === 'uthmani' ? 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ' :
+          'بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ')
+          .fontSize(25)
+          .fontFamily(TypographyHelper.getQuranFontByScript(this.quranScript))
+          .fontColor(this.colors.accentGold)
+          .textAlign(TextAlign.Center)
+          .direction(Direction.Rtl)
+          .width('100%')
+          .padding({ top: 12, bottom: 8 })
+        Text(this.quranScript === 'uthmani' ? this.tr('quran_script_regions_uthmani') :
+          this.tr('quran_script_regions_indopak'))
+          .fontSize(10)
+          .fontColor(this.colors.textMuted)
+          .textAlign(TextAlign.Center)
+          .width('100%')
+      }
+      .width('100%')
+      .padding(12)
+      .backgroundColor(this.colors.tintSubtle)
+      .borderRadius(12)
+      .margin({ bottom: 8 })
+
+      this.QuranTranslationRow()
+      this.TranslationFontRow()
+    }
+    .width('100%')
+    .padding(12)
+    .backgroundColor(this.colors.cardDark)
+    .borderRadius(16)
+    .border({ width: 1, color: this.colors.borderSoft })
+    .margin({ bottom: 12 })
+  }
   @Builder
   QuranTranslationRow() {
     Row() {
@@ -1052,9 +1137,8 @@ struct CustomizePage {
         this.showAppThemePicker = true
       })
 
-      this.ArabicFontRow()
-      this.TranslationFontRow()
 
+      this.ArabicFontRow()
       // ---- Dark Mode ----
       Row() {
         Column() {
@@ -1437,11 +1521,6 @@ struct CustomizePage {
     .margin({ bottom: 8 })
   }
 
-  private onArabicFontChanged(): void { // Re-render is handled by @StorageLink, but we need to notify sub-components
-  }
-
-  private onTransFontChanged(): void { // Re-render is handled by @StorageLink, but we need to notify sub-components
-  }
 
   // ---- Per-timing visibility — prayer list ----
 
@@ -1570,6 +1649,12 @@ struct CustomizePage {
     NotificationHelper.scheduleRescheduleNow()
   }
 
+  private pickQuranScript(id: string): void {
+    const selected = id === 'uthmani' ? 'uthmani' : 'indopak'
+    this.quranScript = selected
+    SettingsHelper.saveQuranScript(selected)
+    this.showQuranScriptPicker = false
+  }
   private pickAppTheme(id: string): void {
     this.appTheme = id
     SettingsHelper.saveAppTheme(id)
@@ -1588,6 +1673,7 @@ struct CustomizePage {
 
   private async reload(): Promise<void> {
     const data = await SettingsHelper.loadAll()
+    this.quranScript = await SettingsHelper.getQuranScript()
     this.showIslamicEvents = data.showIslamicEvents
 
     this.showImsakList = data.showImsakList
@@ -1797,10 +1883,7 @@ struct CustomizePage {
   }
 
   private buildArabicFontItems(): PickerItem[] {
-    const fonts = [TypographyHelper.FONT_AUTO, TypographyHelper.FONT_AMIRI, TypographyHelper.FONT_AMIRI_QURAN,
-      TypographyHelper.FONT_HAFS, TypographyHelper.FONT_QPC_HAFS, TypographyHelper.FONT_NASTALIQ,
-      TypographyHelper.FONT_NOTO_NASTALIQ, TypographyHelper.FONT_KEMENAG, TypographyHelper.FONT_WARSH,
-      TypographyHelper.FONT_SCHEHERAZADE, TypographyHelper.FONT_NOTONASKH]
+    const fonts = TypographyHelper.getGeneralArabicFontOptions()
 
     return fonts.map((f): PickerItem => {
       const item: PickerItem = {
@@ -1815,7 +1898,7 @@ struct CustomizePage {
   }
 
   private buildTransFontItems(): PickerItem[] {
-    const fonts = ['auto', 'Outfit', 'NotoNastaliqUrdu', 'NotoSansBengali', 'NotoSansSC', 'JameelNoori']
+    const fonts = TypographyHelper.getTranslationFontOptions()
     return fonts.map((f): PickerItem => {
       return {
         id: f, label: this.getTransFontLabel(f), selected: f === this.transFont
@@ -1833,3 +1916,5 @@ struct CustomizePage {
     return this.tr(theme?.descKey ?? ThemeService.getDefaultTheme().descKey ?? '')
   }
 }
+
+

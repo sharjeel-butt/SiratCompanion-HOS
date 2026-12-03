@@ -2,10 +2,10 @@
   "app": {
     "bundleName": "com.siratcompanion.hos.app",
     "vendor": "Sharjeel Idris",
-    "versionCode": 4000018,
-    "versionName": "4.1.8",
+    "versionCode": 4000019,
+    "versionName": "4.1.9",
     "icon": "$media:layered_image",
-    "buildVersion": "418",
+    "buildVersion": "419",
     "label": "$string:app_name",
     "minCompatibleVersionCode": 3800000
   }

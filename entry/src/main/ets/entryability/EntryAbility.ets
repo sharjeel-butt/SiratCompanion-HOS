@@ -12,6 +12,7 @@ import { AppLogger } from '../core/app/AppLogger'
 import { L } from '../i18n/LocalizationHelper'
 import { BundleBootstrap } from '../bootstrap/BundleBootstrap'
 import {
+  STORAGE_KEY_ACTIVE_QURAN_SCRIPT,
   STORAGE_KEY_APP_FOREGROUND_TICK,
   STORAGE_KEY_APP_THEME,
   STORAGE_KEY_ARABIC_FONT,
@@ -234,8 +235,8 @@ export default class EntryAbility extends UIAbility {
             const savedTimeFormat = await PreferencesHelper.getString(STORAGE_KEY_TIME_FORMAT, ClockFormat.SYSTEM)
             AppStorage.setOrCreate(STORAGE_KEY_TIME_FORMAT, savedTimeFormat)
 
-            const savedQuranScript = await PreferencesHelper.getString('active_quran_script', 'indopak')
-            AppStorage.setOrCreate('active_quran_script', savedQuranScript)
+            const savedQuranScript = await PreferencesHelper.getString(STORAGE_KEY_ACTIVE_QURAN_SCRIPT, 'indopak')
+            AppStorage.setOrCreate(STORAGE_KEY_ACTIVE_QURAN_SCRIPT, savedQuranScript)
 
             // ========================================================
             // PER-TIMING VISIBILITY — MIGRATION
@@ -596,3 +597,5 @@ export default class EntryAbility extends UIAbility {
     }
   }
 }
+
+

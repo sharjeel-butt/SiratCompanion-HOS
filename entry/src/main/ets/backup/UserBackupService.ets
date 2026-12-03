@@ -14,6 +14,7 @@ import { CustomEventStorage } from '../hijricalendar/CustomEventStorage'
 import { CustomEventNotifier } from '../hijricalendar/CustomEventNotifier'
 import { AppLogger } from '../core/app/AppLogger'
 import {
+  STORAGE_KEY_ACTIVE_QURAN_SCRIPT,
   STORAGE_KEY_APP_FOREGROUND_TICK,
   STORAGE_KEY_APP_THEME,
   STORAGE_KEY_ARABIC_FONT,
@@ -218,7 +219,7 @@ const SETTINGS_SPECS: PrefSpec[] = [{ key: 'calc_method', type: 'string', defaul
   { key: 'custom_events', type: 'string', defaultValue: '[]' },
 
   // ---- Quran & Prayer Prompts ----
-  { key: 'active_quran_script', type: 'string', defaultValue: 'indopak' },
+  { key: STORAGE_KEY_ACTIVE_QURAN_SCRIPT, type: 'string', defaultValue: 'indopak' },
   { key: 'dismissed_prayers', type: 'string', defaultValue: '[]' },
 
   // ---- Custom Mosques ----
@@ -606,7 +607,7 @@ export class UserBackupService {
 
     await UserBackupService.seedBoolean(STORAGE_KEY_SHOW_ISLAMIC_EVENTS, true)
 
-    await UserBackupService.seedString('active_quran_script', 'indopak')
+    await UserBackupService.seedString(STORAGE_KEY_ACTIVE_QURAN_SCRIPT, 'indopak')
 
     await UserBackupService.seedString('dismissed_prayers', '[]')
 
@@ -657,3 +658,5 @@ export class UserBackupService {
     AppStorage.setOrCreate(key, await PreferencesHelper.getBoolean(key, fallback))
   }
 }
+
+

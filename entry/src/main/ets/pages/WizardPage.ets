@@ -77,6 +77,7 @@ struct WizardPage {
   private systemDarkListener: mediaquery.MediaQueryListener | null = null;
   @State private notificationPermissionAttempts: number = 0;
   @State private privacyPolicyText: string = '';
+  @State private showOfflinePrivacyPolicy: boolean = false;
 
   async aboutToAppear(): Promise<void> {
     this.currentLanguage = this.appLanguage
@@ -86,7 +87,9 @@ struct WizardPage {
     this.systemDarkListener = PageTheme.installSystemListener(this.themeMode, (c) => {
       this.colors = c
     })
-    this.reloadDefaults()
+    await this.reloadDefaults()
+    const notificationSettings = await SettingsHelper.getNotificationSettings()
+    this.notifMasterEnabled = notificationSettings.masterEnabled
     await this.loadPrivacyPolicy()
   }
 
@@ -117,24 +120,7 @@ struct WizardPage {
 
         Row() {
           Column() {
-            Column() {
-              Text(this.stepTitle())
-                .fontSize(24)
-                .fontWeight(FontWeight.Bold)
-                .fontColor(this.colors.textWhite)
-                .width('100%')
-              Text(this.stepDescription())
-                .fontSize(13)
-                .fontColor(this.colors.textMuted)
-                .width('100%')
-                .margin({ top: 6 })
-                .lineHeight(20)
-            }.width('100%').padding({
-              left: this.isTablet() ? 32 : 24,
-              right: this.isTablet() ? 32 : 24,
-              top: 8,
-              bottom: 16
-            }).alignItems(HorizontalAlign.Start)
+            this.StepIntro()
 
             if (this.step === 0) {
               this.LanguageStep()
@@ -183,6 +169,10 @@ struct WizardPage {
             this.showSourcePicker = false
           })
       }
+
+      if (this.showOfflinePrivacyPolicy) {
+        this.OfflinePrivacyPolicyOverlay()
+      }
     }
     .width('100%')
     .height('100%')
@@ -192,63 +182,127 @@ struct WizardPage {
   }
 
   @Builder
+  StepIntro() {
+    Column() {
+      Row({ space: 10 }) {
+        Text(`${this.step + 1}`)
+          .fontSize(12)
+          .fontWeight(FontWeight.Bold)
+          .fontColor(this.colors.textOnAccent)
+          .width(28)
+          .height(28)
+          .textAlign(TextAlign.Center)
+          .backgroundColor(this.colors.accentGold)
+          .borderRadius(14)
+          .direction(Direction.Ltr)
+
+        Text(this.stepTitle())
+          .fontSize(this.isTablet() ? 30 : 26)
+          .fontWeight(FontWeight.Bold)
+          .fontColor(this.colors.textWhite)
+          .layoutWeight(1)
+          .maxLines(2)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+      }.width('100%').alignItems(VerticalAlign.Center)
+
+      Text(this.stepDescription())
+        .fontSize(14)
+        .fontColor(this.colors.textMuted)
+        .width('100%')
+        .margin({ top: 8 })
+        .lineHeight(21)
+        .maxLines(3)
+        .textOverflow({ overflow: TextOverflow.Ellipsis })
+    }.width('100%').padding({
+      left: this.isTablet() ? 32 : 24,
+      right: this.isTablet() ? 32 : 24,
+      top: 4,
+      bottom: 18
+    }).alignItems(HorizontalAlign.Start)
+  }
+
+  @Builder
   NotificationsStep() {
     Scroll() {
-      Column() { // Header Card
+      Column() {
         Column() {
+          Row() {
+            Row() {
+              Image($r('app.media.ic_check')).width(28).height(28).fillColor(this.colors.accentGold)
+            }
+            .width(56)
+            .height(56)
+            .justifyContent(FlexAlign.Center)
+            .alignItems(VerticalAlign.Center)
+            .backgroundColor(this.colors.tintSoft)
+            .borderRadius(18)
+            .border({ width: 1, color: this.colors.borderSoft })
+          }.width('100%').justifyContent(FlexAlign.Center)
+
           Text(this.tr('notif_step_title'))
-            .fontSize(18)
+            .fontSize(20)
             .fontWeight(FontWeight.Bold)
             .fontColor(this.colors.textWhite)
+            .textAlign(TextAlign.Center)
             .width('100%')
+            .margin({ top: 16 })
+
           Text(this.tr('notif_step_desc'))
             .fontSize(13)
             .fontColor(this.colors.textMuted)
-            .margin({ top: 6 })
+            .textAlign(TextAlign.Center)
             .lineHeight(20)
             .width('100%')
+            .margin({ top: 8 })
+
+          if (this.notifMasterEnabled) {
+            Row({ space: 10 }) {
+              Image($r('app.media.ic_check')).width(20).height(20).fillColor(this.colors.accentGold)
+              Text(this.tr('notifications_master'))
+                .fontSize(15)
+                .fontWeight(FontWeight.Bold)
+                .fontColor(this.colors.accentGold)
+            }
+            .width('100%')
+            .height(54)
+            .margin({ top: 22 })
+            .backgroundColor(this.colors.tintSoft)
+            .borderRadius(16)
+            .border({ width: 1, color: this.colors.borderMedium })
+            .justifyContent(FlexAlign.Center)
+          } else {
+            Button() {
+              if (this.notifRequesting) {
+                LoadingProgress().width(24).height(24).color(this.colors.textOnAccent)
+              } else {
+                Text(this.tr('notifications_master'))
+                  .fontSize(15)
+                  .fontWeight(FontWeight.Bold)
+                  .fontColor(this.colors.textOnAccent)
+              }
+            }
+            .width('100%')
+            .height(54)
+            .margin({ top: 22 })
+            .backgroundColor(this.colors.accentGold)
+            .borderRadius(16)
+            .enabled(!this.notifRequesting)
+            .onClick(() => {
+              this.toggleNotifications(true)
+            })
+          }
         }
         .width('100%')
-        .padding(20)
+        .padding(this.isTablet() ? 28 : 22)
         .backgroundColor(this.colors.cardDark)
-        .borderRadius(16)
+        .borderRadius(24)
         .border({ width: 1, color: this.colors.borderSoft })
-        .margin({ bottom: 24 })
-
-        // Action Button
-        if (this.notifMasterEnabled) { // Enabled State
-          Row({ space: 10 }) {
-            Image($r('app.media.ic_check')).width(20).height(20).fillColor(this.colors.accentGold).flexShrink(0)
-            Text(this.tr('notifications_master'))
-              .fontSize(16)
-              .fontWeight(FontWeight.Bold)
-              .fontColor(this.colors.accentGold)
-          }
-          .width('100%')
-          .height(54)
-          .backgroundColor(this.colors.tintSoft)
-          .borderRadius(16)
-          .border({ width: 1, color: this.colors.borderSoft })
-          .justifyContent(FlexAlign.Center)
-        } else { // Disabled State (Button to Enable)
-          Button() {
-            if (this.notifRequesting) {
-              LoadingProgress().width(24).height(24).color(this.colors.textOnAccent)
-            } else {
-              Text(this.tr('notifications_master'))
-                .fontSize(16)
-                .fontWeight(FontWeight.Bold)
-                .fontColor(this.colors.textOnAccent)
-            }
-          }
-          .width('100%')
-          .height(54)
-          .backgroundColor(this.colors.accentGold)
-          .borderRadius(16)
-          .onClick(() => {
-            this.toggleNotifications(true)
-          })
-        }
+        .shadow({
+          radius: 18,
+          color: this.colors.shadowCard,
+          offsetX: 0,
+          offsetY: 6
+        })
       }.width('100%').padding({
         left: this.isTablet() ? 32 : 24, right: this.isTablet() ? 32 : 24, bottom: 24
       })
@@ -257,54 +311,67 @@ struct WizardPage {
 
   @Builder
   ProgressHeader() {
-    Row() {
+    Column() {
       Row() {
-        Image($r('app.media.ic_chevron_right'))
-          .width(18)
-          .height(18)
-          .fillColor(this.step === 0 ? this.colors.textMuted :
-            this.colors.textWhite) // Parent Row is .direction(Direction.Ltr)-locked, so the
-        // icon stays physically left in both languages. Rotate 180°
-        // unconditionally to point left — matching the "back on the
-        // physical left" design of the wizard header..rotate({ angle: 180 })
-      }
-      .width(40)
-      .height(40)
-      .justifyContent(FlexAlign.Center)
-      .alignItems(VerticalAlign.Center)
-      .borderRadius(20)
-      .backgroundColor(this.step === 0 ? 'transparent' : this.colors.tintSoft)
-      .border(this.step === 0 ? { width: 0 } : { width: 1, color: this.colors.borderSoft })
-      .flexShrink(0)
-      .enabled(this.step > 0)
-      .onClick(() => {
-        this.goBack()
-      })
+        Row() {
+          Image($r('app.media.ic_chevron_right'))
+            .width(18)
+            .height(18)
+            .fillColor(this.step === 0 ? this.colors.textMuted : this.colors.textWhite)
+            .rotate({ angle: 180 })
+        }
+        .width(42)
+        .height(42)
+        .justifyContent(FlexAlign.Center)
+        .alignItems(VerticalAlign.Center)
+        .borderRadius(21)
+        .backgroundColor(this.step === 0 ? 'transparent' : this.colors.tintSoft)
+        .border({ width: 1, color: this.step === 0 ? 'transparent' : this.colors.borderSoft })
+        .enabled(this.step > 0)
+        .opacity(this.step === 0 ? 0.35 : 1)
+        .onClick(() => {
+          this.goBack()
+        })
 
-      if (this.isRtl()) {
         Blank()
-      } else {
-        Row().width(16)
-      }
 
-      Row({ space: 6 }) {
-        Text(this.tr('wizard_step')).fontSize(12).fontColor(this.colors.textMuted).letterSpacing(1)
-        Text(`${this.step + 1} / ${TOTAL_STEPS}`)
-          .fontSize(12)
-          .fontColor(this.colors.accentGold)
-          .fontWeight(FontWeight.Bold)
-          .direction(Direction.Ltr)
-      }
+        Row({ space: 6 }) {
+          Text(this.tr('wizard_step')).fontSize(11).fontColor(this.colors.textMuted).letterSpacing(0.8)
+          Text(`${this.step + 1} / ${TOTAL_STEPS}`)
+            .fontSize(12)
+            .fontColor(this.colors.accentGold)
+            .fontWeight(FontWeight.Bold)
+            .direction(Direction.Ltr)
+        }
+        .padding({
+          left: 12,
+          right: 12,
+          top: 8,
+          bottom: 8
+        })
+        .backgroundColor(this.colors.tintSubtle)
+        .borderRadius(16)
+        .border({ width: 1, color: this.colors.borderSoft })
+      }.width('100%').alignItems(VerticalAlign.Center).direction(Direction.Ltr)
 
-      if (!this.isRtl()) {
-        Blank()
-      }
+      Row() {
+        ForEach([0, 1, 2, 3, 4, 5], (index: number) => {
+          Row()
+            .height(4)
+            .layoutWeight(1)
+            .borderRadius(2)
+            .backgroundColor(index <= this.step ? this.colors.accentGold : this.colors.tintMedium)
+            .margin({ right: index < TOTAL_STEPS - 1 ? 5 : 0 })
+        }, (index: number): string => `wizard-progress-${index}`)
+      }.width('100%').margin({ top: 12 }).direction(Direction.Ltr)
     }
     .width('100%')
-    .height(72)
-    .padding({ left: 16, right: 16 })
-    .alignItems(VerticalAlign.Center)
-    .direction(Direction.Ltr) // Locks the arrow to the left
+    .padding({
+      left: 18,
+      right: 18,
+      top: 14,
+      bottom: 14
+    })
   }
 
   @Builder
@@ -368,10 +435,16 @@ struct WizardPage {
             right: 16
           })
           .backgroundColor(this.colors.cardDark)
-          .borderRadius(14)
+          .borderRadius(18)
           .border({
-            width: opt.id === this.selectedLanguage ? 2 : 1,
+            width: 1,
             color: opt.id === this.selectedLanguage ? this.colors.accentGold : this.colors.borderSoft
+          })
+          .shadow({
+            radius: opt.id === this.selectedLanguage ? 14 : 8,
+            color: this.colors.shadowCard,
+            offsetX: 0,
+            offsetY: 4
           })
           .margin({ bottom: 10 })
           .onClick(() => {
@@ -395,70 +468,275 @@ struct WizardPage {
 
   @Builder
   PrivacyStep() {
-    Column() {
-      Scroll() {
+    Scroll() {
+      Column() { // Clear, lightweight summary. The full legal document remains available
+        // through the existing localized browser link below.
         Column() {
-          if (this.privacyPolicyText.length > 0) {
-            Text(this.privacyPolicyText)
-              .fontSize(13)
-              .fontColor(this.colors.textWhite)
-              .lineHeight(20)
-              .width('100%')
-              .textAlign(TextAlign.Start)
-          } else {
-            Column() {
-              LoadingProgress().width(32).height(32).color(this.colors.accentGold)
-            }.width('100%').padding({ top: 40, bottom: 40 }).alignItems(HorizontalAlign.Center)
-          }
-        }.width('100%').padding(16)
-      }
-      .layoutWeight(1)
-      .width('100%')
-      .backgroundColor(this.colors.cardDark)
-      .borderRadius(14)
-      .border({ width: 1, color: this.colors.borderSoft })
-      .scrollBar(BarState.Auto)
-      .edgeEffect(EdgeEffect.Spring)
+          Row() {
+            Row() {
+              Image($r('app.media.ic_check')).width(26).height(26).fillColor(this.colors.accentGold)
+            }
+            .width(58)
+            .height(58)
+            .justifyContent(FlexAlign.Center)
+            .alignItems(VerticalAlign.Center)
+            .backgroundColor(this.colors.tintSoft)
+            .borderRadius(19)
+            .border({ width: 1, color: this.colors.borderSoft })
+          }.width('100%').justifyContent(FlexAlign.Center)
 
-      Row({ space: 12 }) {
-        Stack() {
+          Text(this.tr('wizard_privacy_title'))
+            .fontSize(20)
+            .fontWeight(FontWeight.Bold)
+            .fontColor(this.colors.textWhite)
+            .textAlign(TextAlign.Center)
+            .width('100%')
+            .margin({ top: 16 })
+
+          Text(this.tr('wizard_privacy_desc'))
+            .fontSize(13)
+            .fontColor(this.colors.textMuted)
+            .textAlign(TextAlign.Center)
+            .lineHeight(20)
+            .width('100%')
+            .margin({ top: 7 })
+        }
+        .width('100%')
+        .padding({
+          left: 20,
+          right: 20,
+          top: 22,
+          bottom: 20
+        })
+        .backgroundColor(this.colors.cardDark)
+        .borderRadius(24)
+        .border({ width: 1, color: this.colors.borderSoft })
+        .shadow({
+          radius: 16,
+          color: this.colors.shadowCard,
+          offsetX: 0,
+          offsetY: 5
+        })
+
+        // The policy is opened as a dedicated document instead of being squeezed
+        // into a nested scroll area inside onboarding.
+        Row({ space: 14 }) {
+          Row() {
+            Image($r('app.media.ic_chevron_right'))
+              .width(18)
+              .height(18)
+              .fillColor(this.colors.accentGold)
+              .rotate({ angle: this.isRtl() ? 180 : 0 })
+          }
+          .width(42)
+          .height(42)
+          .justifyContent(FlexAlign.Center)
+          .alignItems(VerticalAlign.Center)
+          .backgroundColor(this.colors.tintSoft)
+          .borderRadius(13)
+          .flexShrink(0)
+
+          Column() {
+            Text(this.tr('privacy_view_full'))
+              .fontSize(15)
+              .fontWeight(FontWeight.Bold)
+              .fontColor(this.colors.textWhite)
+              .width('100%')
+            Text(this.tr('wizard_privacy_desc'))
+              .fontSize(11)
+              .fontColor(this.colors.textMuted)
+              .width('100%')
+              .maxLines(2)
+              .textOverflow({ overflow: TextOverflow.Ellipsis })
+              .margin({ top: 3 })
+          }.layoutWeight(1).alignItems(HorizontalAlign.Start)
+
+          Image($r('app.media.ic_chevron_right'))
+            .width(16)
+            .height(16)
+            .fillColor(this.colors.textMuted)
+            .rotate({ angle: this.isRtl() ? 180 : 0 })
+            .flexShrink(0)
+        }
+        .width('100%')
+        .padding(16)
+        .margin({ top: 12 })
+        .backgroundColor(this.colors.cardDark)
+        .borderRadius(18)
+        .border({ width: 1, color: this.colors.borderSoft })
+        .alignItems(VerticalAlign.Center)
+        .onClick(() => {
+          this.showOfflinePrivacyPolicy = true
+        })
+
+        // Consent is the primary decision on this step. Keep the whole surface
+        // tappable and make its selected state unmistakable.
+        Row({ space: 14 }) {
+          Stack() {
+            if (this.privacyAccepted) {
+              Image($r('app.media.ic_check')).width(16).height(16).fillColor(this.colors.textOnAccent)
+            }
+          }
+          .width(30)
+          .height(30)
+          .borderRadius(10)
+          .backgroundColor(this.privacyAccepted ? this.colors.accentGold : this.colors.tintSoft)
+          .border({
+            width: 1.5, color: this.privacyAccepted ? this.colors.accentGold : this.colors.borderStrong
+          })
+          .alignContent(Alignment.Center)
+          .flexShrink(0)
+
+          Text(this.tr('privacy_agree_label'))
+            .fontSize(14)
+            .fontWeight(this.privacyAccepted ? FontWeight.Medium : FontWeight.Normal)
+            .fontColor(this.colors.textWhite)
+            .layoutWeight(1)
+            .lineHeight(20)
+
           if (this.privacyAccepted) {
-            Image($r('app.media.ic_check')).width(14).height(14).fillColor(this.colors.textOnAccent)
+            Text(this.tr('wizard_next'))
+              .fontSize(11)
+              .fontWeight(FontWeight.Bold)
+              .fontColor(this.colors.accentGold)
+              .padding({
+                left: 9,
+                right: 9,
+                top: 5,
+                bottom: 5
+              })
+              .backgroundColor(this.colors.tintSoft)
+              .borderRadius(10)
           }
         }
-        .width(24)
-        .height(24)
-        .borderRadius(6)
-        .backgroundColor(this.privacyAccepted ? this.colors.accentGold : 'transparent')
-        .border({
-          width: this.privacyAccepted ? 0 : 1.5, color: this.colors.borderStrong
+        .width('100%')
+        .padding({
+          left: 16,
+          right: 16,
+          top: 17,
+          bottom: 17
         })
-        .alignContent(Alignment.Center)
-        .flexShrink(0)
+        .margin({ top: 12 })
+        .backgroundColor(this.privacyAccepted ? this.colors.tintSoft : this.colors.cardDark)
+        .borderRadius(18)
+        .border({
+          width: 1, color: this.privacyAccepted ? this.colors.accentGold : this.colors.borderSoft
+        })
+        .shadow({
+          radius: this.privacyAccepted ? 12 : 6,
+          color: this.colors.shadowCard,
+          offsetX: 0,
+          offsetY: 4
+        })
+        .alignItems(VerticalAlign.Center)
         .onClick(() => {
           this.privacyAccepted = !this.privacyAccepted
         })
+      }.width('100%').padding({
+        left: this.isTablet() ? 32 : 24, right: this.isTablet() ? 32 : 24, bottom: 24
+      })
+    }.layoutWeight(1).width('100%').scrollBar(BarState.Auto).edgeEffect(EdgeEffect.Spring)
+  }
 
-        Text(this.tr('privacy_agree_label'))
-          .fontSize(13)
+  @Builder
+  OfflinePrivacyPolicyOverlay() {
+    Column() {
+      Row() {
+        Row() {
+          Image($r('app.media.ic_check')).width(22).height(22).fillColor(this.colors.accentGold)
+        }
+        .width(44)
+        .height(44)
+        .justifyContent(FlexAlign.Center)
+        .alignItems(VerticalAlign.Center)
+        .backgroundColor(this.colors.tintSoft)
+        .borderRadius(14)
+
+        Text(this.tr('wizard_privacy_title'))
+          .fontSize(20)
+          .fontWeight(FontWeight.Bold)
           .fontColor(this.colors.textWhite)
           .layoutWeight(1)
-          .onClick(() => {
-            this.privacyAccepted = !this.privacyAccepted
-          })
-      }.width('100%').padding({ top: 16, bottom: 8 }).alignItems(VerticalAlign.Center)
+          .maxLines(2)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+          .margin({ left: this.isRtl() ? 0 : 12, right: this.isRtl() ? 12 : 0 })
 
-      Row() {
-        Text(this.tr('privacy_view_full'))
-          .fontSize(11)
+        Button(this.tr('cancel'))
+          .height(40)
+          .fontSize(13)
+          .fontWeight(FontWeight.Medium)
           .fontColor(this.colors.accentGold)
-          .decoration({ type: TextDecorationType.Underline })
-      }.width('100%').padding({ bottom: 4 }).justifyContent(FlexAlign.Start).onClick(() => {
-        this.openPrivacyPolicyInBrowser()
+          .backgroundColor(this.colors.tintSoft)
+          .borderRadius(12)
+          .onClick(() => {
+            this.showOfflinePrivacyPolicy = false
+          })
+      }
+      .width('100%')
+      .padding({
+        left: 18,
+        right: 18,
+        top: 16,
+        bottom: 14
       })
-    }.width('100%').layoutWeight(1).padding({
-      left: this.isTablet() ? 32 : 24, right: this.isTablet() ? 32 : 24, bottom: 12
-    })
+      .alignItems(VerticalAlign.Center)
+
+      Divider().color(this.colors.borderSoft).width('100%')
+
+      if (this.privacyPolicyText.length > 0) {
+        Scroll() {
+          Text(this.privacyPolicyText)
+            .fontSize(13)
+            .fontColor(this.colors.textWhite)
+            .lineHeight(21)
+            .width('100%')
+            .textAlign(TextAlign.Start)
+            .padding({
+              left: this.isTablet() ? 32 : 20,
+              right: this.isTablet() ? 32 : 20,
+              top: 18,
+              bottom: 28
+            })
+        }.layoutWeight(1).width('100%').scrollBar(BarState.Auto).edgeEffect(EdgeEffect.Spring)
+      } else {
+        Column() {
+          LoadingProgress().width(36).height(36).color(this.colors.accentGold)
+          Text(this.tr('wizard_privacy_desc'))
+            .fontSize(13)
+            .fontColor(this.colors.textMuted)
+            .textAlign(TextAlign.Center)
+            .margin({ top: 14 })
+        }
+        .layoutWeight(1)
+        .width('100%')
+        .justifyContent(FlexAlign.Center)
+        .alignItems(HorizontalAlign.Center)
+        .padding(24)
+      }
+
+      // The hosted copy remains optional. Offline reading never depends on it.
+      Button(this.tr('privacy_view_full'))
+        .width('100%')
+        .height(48)
+        .fontSize(14)
+        .fontWeight(FontWeight.Medium)
+        .fontColor(this.colors.accentGold)
+        .backgroundColor(this.colors.tintSoft)
+        .borderRadius(14)
+        .margin({
+          left: 20,
+          right: 20,
+          top: 10,
+          bottom: 18
+        })
+        .onClick(() => {
+          this.openPrivacyPolicyInBrowser()
+        })
+    }
+    .width('100%')
+    .height('100%')
+    .backgroundColor(this.colors.cardDark)
+    .direction(this.isRtl() ? Direction.Rtl : Direction.Ltr)
   }
 
   @Builder
@@ -523,10 +801,16 @@ struct WizardPage {
             right: 14
           })
           .backgroundColor(this.colors.cardDark)
-          .borderRadius(14)
+          .borderRadius(18)
           .border({
-            width: opt.id === this.selectedTheme ? 2 : 1,
+            width: 1,
             color: opt.id === this.selectedTheme ? this.colors.accentGold : this.colors.borderSoft
+          })
+          .shadow({
+            radius: opt.id === this.selectedTheme ? 14 : 8,
+            color: this.colors.shadowCard,
+            offsetX: 0,
+            offsetY: 4
           })
           .margin({ bottom: 10 })
           .alignItems(VerticalAlign.Center)
@@ -928,35 +1212,75 @@ struct WizardPage {
 
   @Builder
   Footer() {
-    Row() {
-      Column() {
-        if (this.step === 3 && this.locationStatus !== 'ready') {
-          Text(this.tr('wizard_location_required_hint'))
-            .fontSize(11)
-            .fontColor(this.colors.textMuted)
-            .textAlign(TextAlign.Center)
-            .width('100%')
-            .margin({ bottom: 8 })
-        }
-        Button(this.step < TOTAL_STEPS - 1 ? this.tr('wizard_next') : this.tr('wizard_finish'))
+    Column() {
+      if (this.step === 3 && this.locationStatus !== 'ready') {
+        Text(this.tr('wizard_location_required_hint'))
+          .fontSize(11)
+          .fontColor(this.colors.textMuted)
+          .textAlign(TextAlign.Center)
           .width('100%')
-          .height(50)
-          .fontSize(15)
-          .fontWeight(FontWeight.Medium)
-          .fontColor(this.canProceed() ? this.colors.textOnAccent : this.colors.textMuted)
-          .backgroundColor(this.canProceed() ? this.colors.accentGold : this.colors.tintMedium)
-          .borderRadius(12)
-          .enabled(this.canProceed())
+          .margin({ bottom: 8 })
+      }
+
+      Row({ space: 10 }) {
+        if (this.step > 0) {
+          Button() {
+            Image($r('app.media.ic_chevron_right'))
+              .width(18)
+              .height(18)
+              .fillColor(this.colors.textWhite)
+              .rotate({ angle: 180 })
+          }
+          .width(52)
+          .height(52)
+          .backgroundColor(this.colors.tintSoft)
+          .borderRadius(16)
+          .border({ width: 1, color: this.colors.borderSoft })
           .onClick(() => {
-            this.goNext()
+            this.goBack()
           })
-      }.width('100%').alignItems(HorizontalAlign.Center)
-    }.width('100%').padding({
+        }
+
+        Button() {
+          Row({ space: 8 }) {
+            Text(this.step < TOTAL_STEPS - 1 ? this.tr('wizard_next') : this.tr('wizard_finish'))
+              .fontSize(15)
+              .fontWeight(FontWeight.Bold)
+              .fontColor(this.canProceed() ? this.colors.textOnAccent : this.colors.textMuted)
+            if (this.step < TOTAL_STEPS - 1) {
+              Image($r('app.media.ic_chevron_right'))
+                .width(17)
+                .height(17)
+                .fillColor(this.canProceed() ? this.colors.textOnAccent : this.colors.textMuted)
+                .rotate({ angle: this.isRtl() ? 180 : 0 })
+            }
+          }.justifyContent(FlexAlign.Center).alignItems(VerticalAlign.Center)
+        }
+        .height(52)
+        .layoutWeight(1)
+        .backgroundColor(this.canProceed() ? this.colors.accentGold : this.colors.tintMedium)
+        .borderRadius(16)
+        .enabled(this.canProceed())
+        .onClick(() => {
+          this.goNext()
+        })
+      }.width('100%')
+    }
+    .width('100%')
+    .padding({
       left: this.isTablet() ? 32 : 24,
       right: this.isTablet() ? 32 : 24,
       top: 12,
-      bottom: 24
-    }).backgroundColor(this.colors.primaryGreen)
+      bottom: 18
+    })
+    .backgroundColor(this.colors.cardDark)
+    .border({ width: { top: 1 }, color: this.colors.borderSoft })
+    .shadow({
+      radius: 18,
+      color: this.colors.shadowFloating,
+      offsetX: 0,
+      offsetY: -4
+    })
   }
 
   @Builder
@@ -1332,12 +1656,12 @@ struct WizardPage {
   }
 
   private themePreviewSwatch(preset: string): string {
-    const preview = Theme.getColors(this.themeMode, PageTheme.isSystemDark(), preset)
+    const preview = Theme.getColors(this.themeMode, PageTheme.isDarkFor(this.themeMode), preset)
     return preview.accentGold
   }
 
   private themePreviewBackground(preset: string): string {
-    const preview = Theme.getColors(this.themeMode, PageTheme.isSystemDark(), preset)
+    const preview = Theme.getColors(this.themeMode, PageTheme.isDarkFor(this.themeMode), preset)
     return preview.primaryGreen
   }
 
@@ -1426,31 +1750,37 @@ struct WizardPage {
     this.isGettingLocation = true
     this.usedDefaultLocation = false
 
-    let cityName = this.manualCity.trim()
-    if (cityName.length === 0) {
-      try {
-        cityName = await LocationHelper.reverseGeocode(lat, lng)
-      } catch (e) { /* fall through */
+    try {
+      let cityName = this.manualCity.trim()
+      if (cityName.length === 0) {
+        try {
+          cityName = await LocationHelper.reverseGeocode(lat, lng)
+        } catch (e) { /* fall through */
+        }
+
+        const unknownLabel = L.get('unknown_location', this.currentLanguage)
+        if (cityName === unknownLabel || cityName.length === 0) {
+          cityName = `${lat.toFixed(2)}, ${lng.toFixed(2)}`
+        }
       }
 
-      const unknownLabel = L.get('unknown_location', this.currentLanguage)
-      if (cityName === unknownLabel || cityName.length === 0) {
-        cityName = `${lat.toFixed(2)}, ${lng.toFixed(2)}`
-      }
+      await SettingsHelper.saveManualCoords(lat, lng, cityName)
+      SettingsHelper.saveLocationMode(LocationMode.MANUAL)
+      this.detectedCity = cityName
+      this.locationStatus = 'ready'
+
+      this.getUIContext()
+        .getPromptAction()
+        .showToast({
+          message: `${this.tr('save')}: ${cityName}`, duration: 2000
+        })
+    } catch (err) {
+      const e = err as Error
+      console.warn('[WizardPage] saveManualCoords failed:', e.message)
+      this.locationStatus = 'failed'
+    } finally {
+      this.isGettingLocation = false
     }
-
-    await SettingsHelper.saveManualCoords(lat, lng, cityName)
-    SettingsHelper.saveLocationMode(LocationMode.MANUAL)
-    this.isGettingLocation = false
-
-    this.detectedCity = cityName
-    this.locationStatus = 'ready'
-
-    this.getUIContext()
-      .getPromptAction()
-      .showToast({
-        message: `${this.tr('save')}: ${cityName}`, duration: 2000
-      })
   }
 
   private async selectLocationMode(mode: LocationMode): Promise<void> {

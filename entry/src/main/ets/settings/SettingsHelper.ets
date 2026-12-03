@@ -10,6 +10,7 @@ import {
   Shafaq
 } from '../prayer/AdvancedCalcModels'
 import {
+  STORAGE_KEY_ACTIVE_QURAN_SCRIPT,
   STORAGE_KEY_APP_THEME,
   STORAGE_KEY_ARABIC_FONT,
   STORAGE_KEY_AUTO_SHOW_RAMADAN_VIEW,
@@ -68,6 +69,7 @@ import { ThemeMode } from '../core/ui/themes/Theme'
 import { AppThemeJson } from '../core/ui/themes/ThemeModels'
 import { ThemeService } from '../core/ui/themes/ThemeService'
 import { ClockFormat } from '../core/util/ClockFormat'
+import { QuranService } from '../quran/QuranService'
 
 const KEY_METHOD = 'calc_method'
 const KEY_ASR = 'asr_rule'
@@ -141,6 +143,34 @@ export class SettingsHelper {
   static readonly EVENT_PERSPECTIVE_SUNNI = 'sunni'
   static readonly EVENT_PERSPECTIVE_SHIA = 'shia'
   static readonly EVENT_PERSPECTIVE_ALL = 'all'
+
+  static async getQuranScript(): Promise<string> {
+    const cached = AppStorage.get<string>(STORAGE_KEY_ACTIVE_QURAN_SCRIPT)
+    if (cached === 'uthmani' || cached === 'indopak') {
+      return cached
+    }
+    const stored = await PreferencesHelper.getString(STORAGE_KEY_ACTIVE_QURAN_SCRIPT, 'indopak')
+    const normalized = stored === 'uthmani' ? 'uthmani' : 'indopak'
+    AppStorage.setOrCreate(STORAGE_KEY_ACTIVE_QURAN_SCRIPT, normalized)
+    return normalized
+  }
+
+  static saveQuranScript(script: string): void {
+    const normalized = script === 'uthmani' ? 'uthmani' : 'indopak'
+    AppStorage.setOrCreate(STORAGE_KEY_ACTIVE_QURAN_SCRIPT, normalized)
+    PreferencesHelper.setString(STORAGE_KEY_ACTIVE_QURAN_SCRIPT, normalized)
+    QuranService.invalidateReaderCache()
+  }
+
+  static getQuranScriptLabel(script: string): string {
+    return script === 'uthmani' ? L.get('quran_script_uthmani') : L.get('quran_script_indopak')
+  }
+
+  static buildQuranScriptPickerItems(current: string): PickerItem[] {
+    return ['indopak', 'uthmani'].map((id: string): PickerItem => ({
+      id: id, label: SettingsHelper.getQuranScriptLabel(id), selected: id === current
+    }))
+  }
 
   // ============================================================
   // HIGH-LATITUDE RULE
@@ -1092,3 +1122,5 @@ export class SettingsHelper {
     AppStorage.setOrCreate('location_version', next)
   }
 }
+
+

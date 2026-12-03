@@ -466,11 +466,11 @@
     },
     {
       "name": "hadith_dhuhr",
-      "value": "This is an hour in which the gates of the heavens are opened, and I love that a righteous deed of mine should ascend during it. — Jami\u2019 at-Tirmidhi 478"
+      "value": "This is an hour in which the gates of the heavens are opened, and I love that a righteous deed of mine should ascend during it. — Jami’ at-Tirmidhi 478"
     },
     {
       "name": "hadith_asr",
-      "value": "Whoever misses the \u2018Asr prayer (intentionally) then it is as if he lost his family and property. — Sahih al-Bukhari 552"
+      "value": "Whoever misses the ‘Asr prayer (intentionally) then it is as if he lost his family and property. — Sahih al-Bukhari 552"
     },
     {
       "name": "hadith_maghrib",
@@ -478,7 +478,7 @@
     },
     {
       "name": "hadith_isha",
-      "value": "He who observed the \u2018Isha\u2019 prayer in congregation, it was as if he prayed up to midnight. — Sahih Muslim 656a"
+      "value": "He who observed the ‘Isha’ prayer in congregation, it was as if he prayed up to midnight. — Sahih Muslim 656a"
     },
     {
       "name": "log_view_button",
@@ -1742,7 +1742,7 @@
     },
     {
       "name": "event_new_year_desc",
-      "value": "The start of the Hijri year, marking the Prophet\u2019s migration to Madinah."
+      "value": "The start of the Hijri year, marking the Prophet’s migration to Madinah."
     },
     {
       "name": "event_ashura_desc",
@@ -1754,7 +1754,7 @@
     },
     {
       "name": "event_mawlid_desc",
-      "value": "The birth of the Prophet Muhammad \u0635\u0644\u0649 \u0627\u0644\u0644\u0647 \u0639\u0644\u064a\u0647 \u0648\u0633\u0644\u0645."
+      "value": "The birth of the Prophet Muhammad صلى الله عليه وسلم."
     },
     {
       "name": "event_raghaib_desc",
@@ -1766,11 +1766,11 @@
     },
     {
       "name": "event_isra_miraj_desc",
-      "value": "The Prophet\u2019s night journey to Jerusalem and ascension to the heavens."
+      "value": "The Prophet’s night journey to Jerusalem and ascension to the heavens."
     },
     {
       "name": "event_mid_shaban_desc",
-      "value": "The fifteenth night of Sha\u2019ban — a night of prayer and seeking forgiveness."
+      "value": "The fifteenth night of Sha’ban — a night of prayer and seeking forgiveness."
     },
     {
       "name": "event_ramadan_start_desc",
@@ -1786,7 +1786,7 @@
     },
     {
       "name": "event_eid_adha_desc",
-      "value": "The festival of sacrifice, commemorating Prophet Ibrahim\u2019s devotion."
+      "value": "The festival of sacrifice, commemorating Prophet Ibrahim’s devotion."
     },
     {
       "name": "event_ghadir_desc",
@@ -1822,7 +1822,7 @@
     },
     {
       "name": "show_first_third_desc",
-      "value": "Start of the night\u2019s first third, after Maghrib"
+      "value": "Start of the night’s first third, after Maghrib"
     },
     {
       "name": "show_midnight",
@@ -1830,7 +1830,7 @@
     },
     {
       "name": "show_midnight_desc",
-      "value": "Islamic midnight \u2014 halfway through the night"
+      "value": "Islamic midnight — halfway through the night"
     },
     {
       "name": "show_last_third",
@@ -1838,7 +1838,7 @@
     },
     {
       "name": "show_last_third_desc",
-      "value": "Start of the night\u2019s last third, a time for Qiyam"
+      "value": "Start of the night’s last third, a time for Qiyam"
     },
     {
       "name": "subsection_prayer_list",
@@ -3771,6 +3771,46 @@
     {
       "name": "valid_until",
       "value": "Valid Until"
+    },
+    {
+      "name": "category_quran_reading",
+      "value": "Quran Reading"
+    },
+    {
+      "name": "quran_script_title",
+      "value": "Regional Quran Script"
+    },
+    {
+      "name": "quran_script_desc",
+      "value": "Choose the printed Quran style used for Arabic verses."
+    },
+    {
+      "name": "quran_script_indopak",
+      "value": "South Asia (IndoPak Nastaleeq)"
+    },
+    {
+      "name": "quran_script_uthmani",
+      "value": "Uthmani Hafs"
+    },
+    {
+      "name": "quran_script_preview",
+      "value": "Preview"
+    },
+    {
+      "name": "quran_script_regions_indopak",
+      "value": "Recommended for Pakistan, India and Bangladesh"
+    },
+    {
+      "name": "quran_script_regions_uthmani",
+      "value": "Recommended for Arab regions, Türkiye, Indonesia, Malaysia and China"
+    },
+    {
+      "name": "license_section_regional_rendering",
+      "value": "Regional Quran Rendering"
+    },
+    {
+      "name": "license_section_arabic",
+      "value": "Arabic Quran Text"
     }
   ]
 }

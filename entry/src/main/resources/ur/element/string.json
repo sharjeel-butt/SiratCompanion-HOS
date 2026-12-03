@@ -3771,6 +3771,46 @@
     {
       "name": "valid_until",
       "value": "درست تا"
+    },
+    {
+      "name": "license_section_regional_rendering",
+      "value": "علاقائی قرآنی نمائش"
+    },
+    {
+      "name": "license_section_arabic",
+      "value": "عربی قرآن کا متن"
+    },
+    {
+      "name": "category_quran_reading",
+      "value": "قرآن خوانی"
+    },
+    {
+      "name": "quran_script_title",
+      "value": "علاقائی قرآنی رسم الخط"
+    },
+    {
+      "name": "quran_script_desc",
+      "value": "عربی آیات دکھانے کے لیے مطبوعہ قرآن کا انداز منتخب کریں۔"
+    },
+    {
+      "name": "quran_script_indopak",
+      "value": "جنوبی ایشیا (انڈوپاک نستعلیق)"
+    },
+    {
+      "name": "quran_script_uthmani",
+      "value": "عثمانی حفص"
+    },
+    {
+      "name": "quran_script_preview",
+      "value": "پیش منظر"
+    },
+    {
+      "name": "quran_script_regions_indopak",
+      "value": "پاکستان، بھارت اور بنگلہ دیش کے لیے تجویز کردہ"
+    },
+    {
+      "name": "quran_script_regions_uthmani",
+      "value": "عرب خطوں، ترکیہ، انڈونیشیا، ملائیشیا اور چین کے لیے تجویز کردہ"
     }
   ]
 }

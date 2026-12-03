@@ -3743,6 +3743,46 @@
     {
       "name": "valid_until",
       "value": "বৈধ থাকবে"
+    },
+    {
+      "name": "license_section_regional_rendering",
+      "value": "আঞ্চলিক কুরআন প্রদর্শন"
+    },
+    {
+      "name": "license_section_arabic",
+      "value": "আরবি কুরআন পাঠ"
+    },
+    {
+      "name": "category_quran_reading",
+      "value": "কুরআন পাঠ"
+    },
+    {
+      "name": "quran_script_title",
+      "value": "আঞ্চলিক কুরআন লিপি"
+    },
+    {
+      "name": "quran_script_desc",
+      "value": "আরবি আয়াত প্রদর্শনের জন্য মুদ্রিত কুরআনের ধরন নির্বাচন করুন।"
+    },
+    {
+      "name": "quran_script_indopak",
+      "value": "দক্ষিণ এশিয়া (ইন্দোপাক নাস্তালিক)"
+    },
+    {
+      "name": "quran_script_uthmani",
+      "value": "উসমানি হাফস"
+    },
+    {
+      "name": "quran_script_preview",
+      "value": "পূর্বরূপ"
+    },
+    {
+      "name": "quran_script_regions_indopak",
+      "value": "পাকিস্তান, ভারত ও বাংলাদেশের জন্য প্রস্তাবিত"
+    },
+    {
+      "name": "quran_script_regions_uthmani",
+      "value": "আরব অঞ্চল, তুরস্ক, ইন্দোনেশিয়া, মালয়েশিয়া ও চীনের জন্য প্রস্তাবিত"
     }
   ]
 }

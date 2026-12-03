@@ -3743,6 +3743,46 @@
     {
       "name": "valid_until",
       "value": "Geçerlilik Tarihi"
+    },
+    {
+      "name": "license_section_regional_rendering",
+      "value": "Bölgesel Kur'an Görüntüleme"
+    },
+    {
+      "name": "license_section_arabic",
+      "value": "Arapça Kuran Metni"
+    },
+    {
+      "name": "category_quran_reading",
+      "value": "Kur'an Okuma"
+    },
+    {
+      "name": "quran_script_title",
+      "value": "Bölgesel Kur'an Yazı Biçimi"
+    },
+    {
+      "name": "quran_script_desc",
+      "value": "Arapça ayetleri görüntülemek için kullanılacak basılı Kur'an biçimini seçin."
+    },
+    {
+      "name": "quran_script_indopak",
+      "value": "Güney Asya (IndoPak Nastaleeq)"
+    },
+    {
+      "name": "quran_script_uthmani",
+      "value": "Uthmani Hafs"
+    },
+    {
+      "name": "quran_script_preview",
+      "value": "Önizleme"
+    },
+    {
+      "name": "quran_script_regions_indopak",
+      "value": "Pakistan, Hindistan ve Bangladeş için önerilir"
+    },
+    {
+      "name": "quran_script_regions_uthmani",
+      "value": "Arap bölgeleri, Türkiye, Endonezya, Malezya ve Çin için önerilir"
     }
   ]
 }

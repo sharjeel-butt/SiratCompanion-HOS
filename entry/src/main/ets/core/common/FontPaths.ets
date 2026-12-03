@@ -45,4 +45,6 @@ export class FontPaths {
   static readonly LPMQ_ISEP_MISBAH: string = `${FontPaths.BASE}/arabic/LPMQ-Regular.ttf`
   static readonly KFGQPC_WARSH: string = `${FontPaths.BASE}/arabic/KFGQPC-Regular.ttf`
   static readonly QPC_HAFS: string = `${FontPaths.BASE}/arabic/QPC-Hafs.ttf`
+  static readonly QURAN_UTHMANI_HAFS: string = 'quran/rendering/uthmani_hafs.woff2'
+  static readonly QURAN_INDOPAK_NASTALEEQ: string = 'quran/rendering/indopak_nastaleeq.woff2'
 }

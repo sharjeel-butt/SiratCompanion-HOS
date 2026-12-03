@@ -3743,6 +3743,46 @@
     {
       "name": "valid_until",
       "value": "صالح حتى"
+    },
+    {
+      "name": "category_quran_reading",
+      "value": "قراءة القرآن"
+    },
+    {
+      "name": "quran_script_title",
+      "value": "الرسم الإقليمي للقرآن"
+    },
+    {
+      "name": "quran_script_desc",
+      "value": "اختر نمط المصحف المطبوع المستخدم لعرض الآيات العربية."
+    },
+    {
+      "name": "quran_script_indopak",
+      "value": "جنوب آسيا (إندوباك نستعليق)"
+    },
+    {
+      "name": "quran_script_uthmani",
+      "value": "الرسم العثماني حفص"
+    },
+    {
+      "name": "quran_script_preview",
+      "value": "معاينة"
+    },
+    {
+      "name": "quran_script_regions_indopak",
+      "value": "موصى به لباكستان والهند وبنغلاديش"
+    },
+    {
+      "name": "quran_script_regions_uthmani",
+      "value": "موصى به للبلدان العربية وتركيا وإندونيسيا وماليزيا والصين"
+    },
+    {
+      "name": "license_section_regional_rendering",
+      "value": "عرض القرآن الإقليمي"
+    },
+    {
+      "name": "license_section_arabic",
+      "value": "نص القرآن العربي"
     }
   ]
 }

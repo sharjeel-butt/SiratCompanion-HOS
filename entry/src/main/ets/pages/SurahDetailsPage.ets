@@ -202,7 +202,7 @@ struct SurahDetailsPage {
         // 2. Verses
         ForEach(this.displayVerses, (verse: Verse, index: number) => {
           Column() { // Arabic Text
-            Text(this.getFormattedVerseForReading(verse))
+            Text(this.withAyahMarker(verse))
               .fontSize(TypographyHelper.getArabicFontSize(26))
               .fontFamily(TypographyHelper.getQuranFontByScript(this.activeScript))
               .fontColor(this.colors.textWhite)
@@ -244,7 +244,7 @@ struct SurahDetailsPage {
       // This is the EXACT same layout logic used in the Mushaf view.
       Stack({ alignContent: Alignment.TopStart }) {
         // 1. Arabic Text (Exact properties as MushafView)
-        Text(this.stripTrailingArabicNumber(verse.arabic))
+        Text(this.withAyahMarker(verse))
           .fontSize(TypographyHelper.getArabicFontSize(TypographyHelper.QURAN_FONT_SIZE_VERSE))
           .fontFamily(TypographyHelper.getQuranFontByScript(this.activeScript))
           .fontColor(this.colors.textWhite)
@@ -430,15 +430,6 @@ struct SurahDetailsPage {
     return L.isRtlLang(this.appLanguage)
   }
 
-  private getFormattedVerseForReading(verse: Verse): string { // 1. Clean the Arabic text
-    const cleanArabic = this.stripTrailingArabicNumber(verse.arabic)
-    const arabicNum = this.toArabicNumerals(verse.ayah)
-
-    // 2. Add the Rub el Hizb star with non-breaking spaces (Exactly like Mushaf)
-    const marker = `\u00A0\u200F۞`
-
-    return cleanArabic + marker
-  }
 
   private getTranslationForVerse(verse: Verse): string {
     const transLang = this.getQuranTranslationLang()
@@ -455,19 +446,21 @@ struct SurahDetailsPage {
     return L.get(key, this.appLanguage)
   }
 
+  private withAyahMarker(verse: Verse): string {
+    const text = verse.arabic.trim()
+    const number = this.toArabicNumerals(verse.ayah)
+
+    if (this.activeScript === 'uthmani') {
+      return `${text}\u00A0﴿${number}﴾`
+    }
+
+    return `${text}\u00A0\u06DD${number}`
+  }
+
   private buildMushafText(): string {
-    const s = this.surah
-    if (s === null || this.displayVerses.length === 0) {
-      return ''
-    }
-    let text = ''
-    for (const v of this.displayVerses) {
-      const cleanArabic = this.stripTrailingArabicNumber(v.arabic)
-      const arabicNum = this.toArabicNumerals(v.ayah)
-      const marker = `\u00A0\u200F۞ ${arabicNum}\u200F\u00A0`
-      text += cleanArabic + marker
-    }
-    return text
+    return this.displayVerses
+      .map((verse: Verse): string => this.withAyahMarker(verse))
+      .join(' ')
   }
 
   private getSurahTitle(): string {

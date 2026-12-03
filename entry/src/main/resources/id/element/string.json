@@ -1754,7 +1754,7 @@
     },
     {
       "name": "event_mawlid_desc",
-      "value": "Kelahiran Nabi Muhammad \u0635\u0644\u0649 \u0627\u0644\u0644\u0647 \u0639\u0644\u064a\u0647 \u0648\u0633\u0644\u0645."
+      "value": "Kelahiran Nabi Muhammad صلى الله عليه وسلم."
     },
     {
       "name": "event_raghaib_desc",
@@ -3743,6 +3743,46 @@
     {
       "name": "valid_until",
       "value": "Berlaku Hingga"
+    },
+    {
+      "name": "license_section_regional_rendering",
+      "value": "Tampilan Al-Quran Regional"
+    },
+    {
+      "name": "license_section_arabic",
+      "value": "Teks Al-Quran Arab"
+    },
+    {
+      "name": "category_quran_reading",
+      "value": "Bacaan Al-Quran"
+    },
+    {
+      "name": "quran_script_title",
+      "value": "Aksara Al-Quran Regional"
+    },
+    {
+      "name": "quran_script_desc",
+      "value": "Pilih gaya cetak Al-Quran yang digunakan untuk menampilkan ayat berbahasa Arab."
+    },
+    {
+      "name": "quran_script_indopak",
+      "value": "Asia Selatan (IndoPak Nastaleeq)"
+    },
+    {
+      "name": "quran_script_uthmani",
+      "value": "Uthmani Hafs"
+    },
+    {
+      "name": "quran_script_preview",
+      "value": "Pratinjau"
+    },
+    {
+      "name": "quran_script_regions_indopak",
+      "value": "Direkomendasikan untuk Pakistan, India, dan Bangladesh"
+    },
+    {
+      "name": "quran_script_regions_uthmani",
+      "value": "Direkomendasikan untuk wilayah Arab, Turki, Indonesia, Malaysia, dan Tiongkok"
     }
   ]
 }

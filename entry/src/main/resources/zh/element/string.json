@@ -3743,6 +3743,46 @@
     {
       "name": "valid_until",
       "value": "有效至"
+    },
+    {
+      "name": "category_quran_reading",
+      "value": "古兰经阅读"
+    },
+    {
+      "name": "quran_script_title",
+      "value": "区域古兰经字体"
+    },
+    {
+      "name": "quran_script_desc",
+      "value": "选择阿拉伯文经文使用的印刷古兰经样式。"
+    },
+    {
+      "name": "quran_script_indopak",
+      "value": "南亚（印巴纳斯塔利克体）"
+    },
+    {
+      "name": "quran_script_uthmani",
+      "value": "奥斯曼哈夫斯体"
+    },
+    {
+      "name": "quran_script_preview",
+      "value": "预览"
+    },
+    {
+      "name": "quran_script_regions_indopak",
+      "value": "推荐用于巴基斯坦、印度和孟加拉国"
+    },
+    {
+      "name": "quran_script_regions_uthmani",
+      "value": "推荐用于阿拉伯地区、土耳其、印度尼西亚、马来西亚和中国"
+    },
+    {
+      "name": "license_section_regional_rendering",
+      "value": "区域古兰经显示"
+    },
+    {
+      "name": "license_section_arabic",
+      "value": "阿拉伯文古兰经文本"
     }
   ]
 }

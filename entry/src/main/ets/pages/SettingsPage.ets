@@ -2253,3 +2253,5 @@ struct SettingsPage {
     return OfflineCityLookup.translateCityName(rawName, this.currentLanguage)
   }
 }
+
+

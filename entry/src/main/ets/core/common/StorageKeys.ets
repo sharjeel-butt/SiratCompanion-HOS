@@ -223,6 +223,10 @@ export const STORAGE_KEY_CORE_DB_VERSION = 'core_db_version'
 /** Epoch-ms of last successful quran.db extraction. Device-local, not backed up. */
 export const STORAGE_KEY_QURAN_DB_VERSION = 'quran_db_version'
 
+export const STORAGE_KEY_QURAN_RENDERING_DB_VERSION = 'quran_rendering_db_version'
+
+export const STORAGE_KEY_ACTIVE_QURAN_SCRIPT = 'active_quran_script'
+
 export const STORAGE_KEY_QURAN_TRANSLATION_LANG = 'quran_translation_lang'
 
 export const STORAGE_KEY_HADITH_TRANSLATION_LANG = 'hadith_translation_lang'
@@ -256,3 +260,5 @@ export const STORAGE_KEY_QURAN_CURRENT_STREAK = 'quran_current_streak'
 export const STORAGE_KEY_QURAN_BEST_STREAK = 'quran_best_streak'
 
 export const STORAGE_KEY_QURAN_LAST_STREAK_DAY = 'quran_last_streak_day'
+
+
