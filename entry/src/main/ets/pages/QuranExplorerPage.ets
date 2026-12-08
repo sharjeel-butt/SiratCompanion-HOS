@@ -215,11 +215,20 @@ struct QuranExplorerPage {
     Column() {
       ForEach(this.prophets, (prop: QuranProphet) => {
         Row() {
-          Text(QuranGraphService.getProphetName(prop.id))
-            .fontSize(16)
-            .fontWeight(FontWeight.Bold)
-            .fontColor(this.colors.textWhite)
-            .layoutWeight(1)
+          Column() {
+            Text(QuranGraphService.getProphetName(prop.id))
+              .fontSize(16)
+              .fontWeight(FontWeight.Bold)
+              .fontColor(this.colors.textWhite)
+              .maxLines(1)
+              .textOverflow({ overflow: TextOverflow.Ellipsis })
+
+            Text(`${prop.dua_ids.length} ${L.get('duas', this.appLanguage)}`)
+              .fontSize(12)
+              .fontColor(this.colors.textMuted)
+              .margin({ top: 4 })
+          }.alignItems(HorizontalAlign.Start).layoutWeight(1)
+
           Image($r('app.media.ic_chevron_right'))
             .width(16)
             .height(16)
@@ -227,6 +236,7 @@ struct QuranExplorerPage {
             .rotate({ angle: L.isRtlLang(this.appLanguage) ? 180 : 0 })
         }
         .width('100%')
+
         .padding(16)
         .backgroundColor(this.colors.cardDark)
         .borderRadius(12)

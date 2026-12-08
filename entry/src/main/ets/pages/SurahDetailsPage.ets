@@ -65,30 +65,34 @@ struct SurahDetailsPage {
         .backgroundColor(this.colors.tintSubtle) // Note: fixed tintSoft -> tintSubtle
         .onClick(() => router.back())
 
-        Column() {
-          Text(
-            this.isLoading ? '...' : this.readingMode === 'mushaf' ? this.currentMushafSurahName : this.getSurahTitle())
-            .fontSize(18)
-            .fontWeight(FontWeight.Bold)
-            .fontColor(this.colors.textWhite)
-            .maxLines(1)
-            .textOverflow({ overflow: TextOverflow.Ellipsis })
-            .fontFamily(this.appLanguage === 'ar' ? TypographyHelper.getQuranFontByScript(this.activeScript) : 'Outfit')
-
-          if (this.readingMode === 'mushaf') {
-            Text(`Page ${this.mushafCurrentPage} / 604`)
-              .fontSize(10)
-              .fontColor(this.colors.accentGold)
-              .margin({ top: 2 })
-          } else {
+        Row() {
+          Column() {
+            Text(this.isLoading ? '...' : this.getSurahTitle())
+              .fontSize(18)
+              .fontWeight(FontWeight.Bold)
+              .fontColor(this.colors.textWhite)
+              .maxLines(1)
+              .textOverflow({ overflow: TextOverflow.Ellipsis })
+              .fontFamily('Outfit')
             Text(this.isLoading ? '' :
               `${this.tr('juz_label')} ${Math.ceil(this.surah!.id / 2)} · ${this.sourceLabelRevelation(
                 this.surah!.revelationPlace)} · ${this.surah!.ayahCount} ${this.tr('ayahs')}`)
               .fontSize(10)
               .fontColor(this.colors.textMuted)
               .margin({ top: 2 })
+          }.alignItems(HorizontalAlign.Start).layoutWeight(1)
+
+          if (!this.isArabicLanguage()) {
+            Text(this.isLoading ? '' : this.getSurahArabicName())
+              .fontSize(18)
+              .fontWeight(FontWeight.Bold)
+              .fontColor(this.colors.accentGold)
+              .maxLines(1)
+              .textOverflow({ overflow: TextOverflow.Ellipsis })
+              .fontFamily(TypographyHelper.getQuranFontByScript(this.activeScript))
+              .direction(Direction.Rtl)
           }
-        }.alignItems(HorizontalAlign.Center).layoutWeight(1)
+        }.alignItems(VerticalAlign.Center).layoutWeight(1)
       }
       .width('100%')
       .height(64)
@@ -380,7 +384,7 @@ struct SurahDetailsPage {
       return
     }
 
-    this.currentMushafSurahName = this.appLanguage === 'ar' ? `سورة ${loaded.nameArabic}` : loaded.nameTransliteration
+    this.currentMushafSurahName = this.isArabicLanguage() ? `سورة ${loaded.nameArabic}` : loaded.nameTransliteration
 
     if (!isInitial) {
       this.startVerse = 1
@@ -426,6 +430,10 @@ struct SurahDetailsPage {
     return num.toString().split('').map((d: string): string => arabicDigits[parseInt(d, 10)]).join('')
   }
 
+  private isArabicLanguage(): boolean {
+    const normalized = this.appLanguage.trim().toLowerCase().replace('_', '-')
+    return normalized === 'ar' || normalized.startsWith('ar-')
+  }
   private isRtl(): boolean {
     return L.isRtlLang(this.appLanguage)
   }
@@ -463,13 +471,36 @@ struct SurahDetailsPage {
       .join(' ')
   }
 
+  private getSurahTransliteration(): string {
+    return this.surah?.nameTransliteration || ''
+  }
+
+  private getSurahArabicName(): string {
+    return this.surah?.nameArabic || ''
+  }
+
   private getSurahTitle(): string {
     const s = this.surah
     if (s === null) {
       return ''
     }
-    if (this.appLanguage === 'ar') {
-      return `سورة ${s.nameArabic}`
+    if (this.isArabicLanguage()) {
+      return `سورة ${s.nameTransliteration}`
+    }
+    if (this.appLanguage === 'ur') {
+      return `سورۃ ${s.nameTransliteration}`
+    }
+    if (this.appLanguage === 'bn') {
+      return `সূরা ${s.nameTransliteration}`
+    }
+    if (this.appLanguage === 'id') {
+      return `Surah ${s.nameTransliteration}`
+    }
+    if (this.appLanguage === 'tr') {
+      return `${s.nameTransliteration} Suresi`
+    }
+    if (this.appLanguage === 'zh') {
+      return `${s.nameTransliteration}章`
     }
     return s.nameTransliteration
   }

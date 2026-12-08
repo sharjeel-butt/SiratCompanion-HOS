@@ -3,6 +3,7 @@
  *
  * Each entry maps a stable id to a bundled .ogg file.
  */
+import { TASBIH_SOUND_OPTIONS } from '../core/common/RawPaths'
 
 export interface TasbihSoundOption {
   /** Stable id used for persistence. */
@@ -11,13 +12,6 @@ export interface TasbihSoundOption {
   /** Raw file path inside resources/rawfile/. */
   file: string
 }
-
-export const TASBIH_SOUND_OPTIONS: TasbihSoundOption[] =
-  [{ id: 'glass_tap', file: 'sounds/tasbih/tasbih_glass_tap.ogg' },
-    { id: 'light_chime', file: 'sounds/tasbih/tasbih_light_chime.ogg' },
-    { id: 'muted_bead', file: 'sounds/tasbih/tasbih_muted_bead.ogg' },
-    { id: 'soft_click', file: 'sounds/tasbih/tasbih_soft_click.ogg' },
-    { id: 'warm_knock', file: 'sounds/tasbih/tasbih_warm_knock.ogg' }]
 
 export class SoundOptions {
   /** Default sound used when nothing has been chosen. */

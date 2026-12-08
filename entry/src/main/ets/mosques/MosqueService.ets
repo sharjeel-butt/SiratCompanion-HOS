@@ -225,7 +225,15 @@ export class MosqueService {
       localized = mosque.nameZh
     }
 
-    return localized && localized.trim().length > 0 ? localized : mosque.name
+    const candidates: string[] =
+      [localized, mosque.name, mosque.nameAr, mosque.nameUr, mosque.nameTr, mosque.nameId, mosque.nameBn, mosque.nameZh,
+        mosque.cityName, mosque.address]
+    for (const candidate of candidates) {
+      if (candidate && candidate.trim().length > 0) {
+        return candidate.trim()
+      }
+    }
+    return 'Mosque'
   }
 
   private static haversineKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
