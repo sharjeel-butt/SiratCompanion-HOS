@@ -39,7 +39,7 @@ import { L } from '../i18n/LocalizationHelper'
 import { LanguageService } from '../i18n/LanguageService'
 import { AppLanguageJson } from '../i18n/LanguageModels'
 import { SoundHelper } from '../tasbih/SoundHelper'
-import { SoundOptions, TASBIH_SOUND_OPTIONS, TasbihSoundOption } from '../tasbih/SoundOptions'
+import { SoundOptions, TasbihSoundOption } from '../tasbih/SoundOptions'
 import { Breakpoints } from '../core/layout/Breakpoints'
 import { ClockFormat } from '../core/util/ClockFormat'
 import { SubsectionHeader } from '../components/SubsectionHeader'
@@ -50,6 +50,7 @@ import { TypographyHelper } from '../core/ui/themes/TypographyHelper'
 import { ThemeService } from '../core/ui/themes/ThemeService'
 import { AppThemeJson } from '../core/ui/themes/ThemeModels'
 import { AppLogger } from '../core/app/AppLogger'
+import { TASBIH_SOUND_OPTIONS } from '../core/common/RawPaths'
 
 @Entry
 @Component

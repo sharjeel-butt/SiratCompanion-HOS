@@ -3,6 +3,14 @@
 // Central registry for every rawfile path. No file outside this class
 // may contain a rawfile path literal. Path strings mirror the v4.1
 // bundle layout exactly.
+import { TasbihSoundOption } from '../../tasbih/SoundOptions'
+
+export const TASBIH_SOUND_OPTIONS: TasbihSoundOption[] =
+  [{ id: 'glass_tap', file: 'assets/sounds/tasbih/tasbih_glass_tap.ogg' },
+    { id: 'light_chime', file: 'assets/sounds/tasbih/tasbih_light_chime.ogg' },
+    { id: 'muted_bead', file: 'assets/sounds/tasbih/tasbih_muted_bead.ogg' },
+    { id: 'soft_click', file: 'assets/sounds/tasbih/tasbih_soft_click.ogg' },
+    { id: 'warm_knock', file: 'assets/sounds/tasbih/tasbih_warm_knock.ogg' }]
 
 export class RawPaths {
   static readonly BUNDLE_MANIFEST: string = 'bundle_manifest.json'

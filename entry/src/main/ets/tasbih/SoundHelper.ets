@@ -6,8 +6,9 @@ import { common } from '@kit.AbilityKit'
 import { resourceManager } from '@kit.LocalizationKit'
 import { BusinessError } from '@kit.BasicServicesKit'
 import { STORAGE_KEY_SOUND_ENABLED, STORAGE_KEY_TASBIH_SOUND } from '../core/common/StorageKeys'
-import { SoundOptions, TASBIH_SOUND_OPTIONS } from './SoundOptions'
 import { SystemFeedbackHelper } from '../core/util/SystemFeedbackHelper'
+import { TASBIH_SOUND_OPTIONS } from '../core/common/RawPaths'
+import { SoundOptions } from './SoundOptions'
 
 /**
  * Plays a short click on each Tasbih count.
