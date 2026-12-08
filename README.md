@@ -157,6 +157,16 @@ This architecture allows future expansion without requiring application redesign
 
 ## Recent Major Releases
 
+### v4.2.1
+
+**Islamic Events Restoration & UI Refinements**
+
+- Restored and updated Islamic events, including Shia, Sunni, and universal events
+- Fixed the Tasbih sound issue
+- Updated the Surah page header
+- Improved the Prophetic Duas page visuals
+- Applied minor fixes to Mosque Finder
+
 ### v4.1.5
 
 **Notification Reliability, Theme Fixes & Prayer UI Refinements**
@@ -286,7 +296,7 @@ Sirat Companion is built around five principles:
 
 ## Current Version
 
-**Version:** 4.1.5  
+**Version:** 4.2.1  
 **Platform:** HarmonyOS  
 **Architecture:** Offline-first, modular HarmonyOS application with a canonical Islamic content platform  
 **Content Delivery:** Local databases, JSON configuration, and packaged offline resources
@@ -1313,25 +1323,26 @@ The app implements HarmonyOS's system backup framework via `EntryBackupAbility`.
 
 ## Version History
 
-| Version   | Highlights                                                                                  |
-|-----------|---------------------------------------------------------------------------------------------|
-| **4.1.5** | Theme selector fix, Prayer UI refinements, non-dismissable Prayer and Ramadan notifications |
-| 4.1.4     | JSON-driven themes and language configuration, redesigned Home page, activity notifications |
-| 4.1.3     | Quranic Duas, font settings, Hadith grading and authenticity-link improvements              |
-| 4.1.2     | Quran.com content source, WMM and prayer calculation fixes                                  |
-| 4.1.1     | WMM and prayer calculation fixes                                                            |
-| 4.1.0     | Canonical Islamic data platform, independent translations, multilingual Hadith              |
-| 4.0.8     | Maintenance and stability improvements                                                      |
-| 4.0.7     | GZip database compression, prayer timestamp and backup fixes                                |
-| 4.0.6     | Offline Hadith engine and widget upgrades                                                   |
-| 4.0.4     | Offline Mosque Finder and expanded widget ecosystem                                         |
-| 4.0.0     | Quran reader and global timezone engine                                                     |
-| 3.8.x     | Widget ecosystem, AI intents, domain reorganization and navigation improvements             |
-| 3.4.3     | Diyanet temkin offsets, Jafari Maghrib, AppGallery 2-in-1 exit fix                          |
-| 3.3.x     | Prayer and Tasbih detail pages, daily Tasbih mechanics and progress views                   |
-| 3.2.x     | Hijri engines, 24-method prayer calculations, backup and restore                            |
-| 3.0.x     | Adaptive layouts, localization, event tradition filter and settings propagation             |
-| 2.x       | Home dashboard, Ramadan card, themes, Tasbih sounds and widget foundations                  |
+| Version   | Highlights                                                                                                                     |
+|-----------|--------------------------------------------------------------------------------------------------------------------------------|
+| **4.2.1** | Islamic events restoration, Tasbih sound fix, Surah header update, Prophetic Duas visual improvements, and Mosque Finder fixes |
+| **4.1.5** | Theme selector fix, Prayer UI refinements, non-dismissable Prayer and Ramadan notifications                                    |
+| 4.1.4     | JSON-driven themes and language configuration, redesigned Home page, activity notifications                                    |
+| 4.1.3     | Quranic Duas, font settings, Hadith grading and authenticity-link improvements                                                 |
+| 4.1.2     | Quran.com content source, WMM and prayer calculation fixes                                                                     |
+| 4.1.1     | WMM and prayer calculation fixes                                                                                               |
+| 4.1.0     | Canonical Islamic data platform, independent translations, multilingual Hadith                                                 |
+| 4.0.8     | Maintenance and stability improvements                                                                                         |
+| 4.0.7     | GZip database compression, prayer timestamp and backup fixes                                                                   |
+| 4.0.6     | Offline Hadith engine and widget upgrades                                                                                      |
+| 4.0.4     | Offline Mosque Finder and expanded widget ecosystem                                                                            |
+| 4.0.0     | Quran reader and global timezone engine                                                                                        |
+| 3.8.x     | Widget ecosystem, AI intents, domain reorganization and navigation improvements                                                |
+| 3.4.3     | Diyanet temkin offsets, Jafari Maghrib, AppGallery 2-in-1 exit fix                                                             |
+| 3.3.x     | Prayer and Tasbih detail pages, daily Tasbih mechanics and progress views                                                      |
+| 3.2.x     | Hijri engines, 24-method prayer calculations, backup and restore                                                               |
+| 3.0.x     | Adaptive layouts, localization, event tradition filter and settings propagation                                                |
+| 2.x       | Home dashboard, Ramadan card, themes, Tasbih sounds and widget foundations                                                     |
 
 ---
 
