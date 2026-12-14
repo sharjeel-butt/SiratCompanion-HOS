@@ -5,7 +5,10 @@ import { BackupExtensionAbility, BundleVersion, fileIo as fs, ReadOptions } from
 import { preferences } from '@kit.ArkData'
 import { common } from '@kit.AbilityKit'
 import { buffer } from '@kit.ArkTS'
-import { STORAGE_KEY_DISMISSED_ACHIEVEMENTS } from '../core/common/StorageKeys'
+import {
+  STORAGE_KEY_DISMISSED_ACHIEVEMENTS, STORAGE_KEY_HIJRI_OBS_MON_STARTS
+} from '../core/common/StorageKeys'
+import { PreferencesHelper } from '../core/util/PreferencesHelper'
 
 const DOMAIN = 0x0000
 const TAG = 'SiratBackup'
@@ -102,7 +105,8 @@ const SETTINGS_SPECS: PrefSpec[] = [{ key: 'calc_method', type: TYPE_STRING }, {
   { key: 'dua_favorites', type: TYPE_STRING }, { key: 'dua_bindings', type: TYPE_STRING },
 
   // ---- Custom Calendar Events ----
-  { key: 'custom_events', type: TYPE_STRING },
+  { key: 'custom_events', type: TYPE_STRING }, // ---- Observed Hijri Month Starts ----
+  { key: 'hijri_observed_month_starts', type: TYPE_STRING },
 
   // ---- Quran & Prayer Prompts (NEW) ----
   { key: 'active_quran_script', type: TYPE_STRING }, { key: 'dismissed_prayers', type: TYPE_STRING },
@@ -366,11 +370,33 @@ export default class EntryBackupAbility extends BackupExtensionAbility {
       return
     }
     await this.restoreStore(STORE_SETTINGS, backupDir)
+    await this.syncHijriObservationsAfterRestore()
     await this.restoreStore(STORE_TASBIH, backupDir)
     await this.restoreStore(STORE_NOTIFICATIONS, backupDir)
     hilog.info(DOMAIN, TAG, 'onRestore complete')
   }
 
+  private async syncHijriObservationsAfterRestore(): Promise<void> {
+    const settings = await EntryBackupAbility.openPrefs(this.context, STORE_SETTINGS)
+    if (settings === null) {
+      hilog.warn(DOMAIN, TAG, 'Cannot open settings to synchronize Hijri observations')
+      return
+    }
+    let json = '[]'
+    try {
+      const restored = String(await settings.get(STORAGE_KEY_HIJRI_OBS_MON_STARTS, '[]'))
+      const parsed = JSON.parse(restored) as Object
+      if (Array.isArray(parsed)) {
+        json = restored
+      } else {
+        hilog.warn(DOMAIN, TAG, 'Restored Hijri observations are not an array; using []')
+      }
+    } catch (err) {
+      hilog.warn(DOMAIN, TAG, 'Invalid restored Hijri observations; using []')
+    }
+    await PreferencesHelper.setHijriObservationString(this.context, STORAGE_KEY_HIJRI_OBS_MON_STARTS, json)
+    hilog.info(DOMAIN, TAG, 'Synchronized restored Hijri observations to GSKV')
+  }
   private async backupStore(storeName: string, specs: PrefSpec[], backupDir: string): Promise<void> {
     const store = await EntryBackupAbility.openPrefs(this.context, storeName)
     if (store === null) {

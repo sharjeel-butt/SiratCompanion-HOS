@@ -2,7 +2,13 @@ import { formBindingData, formProvider } from '@kit.FormKit'
 import { PreferencesHelper } from '../core/util/PreferencesHelper'
 import { WidgetDataBuilder } from './WidgetDataBuilder'
 import { AppLogger } from '../core/app/AppLogger'
-import { STORAGE_KEY_LANGUAGE, STORAGE_KEY_LANGUAGE_OVERRIDE } from '../core/common/StorageKeys'
+import {
+  STORAGE_KEY_HIJRI_CALENDAR_TYPE,
+  STORAGE_KEY_HIJRI_OBS_MON_STARTS,
+  STORAGE_KEY_HIJRI_OFFSET,
+  STORAGE_KEY_LANGUAGE,
+  STORAGE_KEY_LANGUAGE_OVERRIDE
+} from '../core/common/StorageKeys'
 import { L } from '../i18n/LocalizationHelper'
 import { common } from '@kit.AbilityKit'
 
@@ -39,7 +45,8 @@ export class WidgetHelper {
       }
 
       if (alive.length !== formIds.length) {
-        await PreferencesHelper.setString(STORAGE_KEY_WIDGET_FORM_IDS, JSON.stringify(alive))
+        await PreferencesHelper.setWidgetString(PreferencesHelper.getContext() as common.Context,
+          STORAGE_KEY_WIDGET_FORM_IDS, JSON.stringify(alive))
         AppLogger.info(TAG, `Pruned ${formIds.length - alive.length} stale ID(s); ${alive.length} remain`)
       }
     } catch (e) {
@@ -60,12 +67,21 @@ export class WidgetHelper {
 
   static async refreshOne(formId: string): Promise<boolean> {
     try {
-      const dim: string = await PreferencesHelper.getString(STORAGE_KEY_WIDGET_DIM_PREFIX + formId, '2*2')
-      const formName: string =
-        await PreferencesHelper.getString(STORAGE_KEY_WIDGET_NAME_PREFIX + formId, 'prayer_widget')
+      const dim: string = await PreferencesHelper.getWidgetString(PreferencesHelper.getContext() as common.Context,
+        STORAGE_KEY_WIDGET_DIM_PREFIX + formId, '2*2')
+      const formName: string = await PreferencesHelper.getWidgetString(PreferencesHelper.getContext() as common.Context,
+        STORAGE_KEY_WIDGET_NAME_PREFIX + formId, 'prayer_widget')
 
-      // Resolve the language strictly from disk preferences
+      // Resolve all date inputs strictly from persistent stores.
       await PreferencesHelper.reloadFromDisk()
+      const settingsCtx = PreferencesHelper.getContext() as common.Context
+      const hijriOffset = await PreferencesHelper.getNumber(STORAGE_KEY_HIJRI_OFFSET, 0)
+      const hijriType = await PreferencesHelper.getString(STORAGE_KEY_HIJRI_CALENDAR_TYPE, 'UmmAlQura')
+      const observations =
+        await PreferencesHelper.getHijriObservationString(settingsCtx, STORAGE_KEY_HIJRI_OBS_MON_STARTS, '[]')
+      AppStorage.setOrCreate(STORAGE_KEY_HIJRI_OFFSET, hijriOffset)
+      AppStorage.setOrCreate(STORAGE_KEY_HIJRI_CALENDAR_TYPE, hijriType)
+      AppStorage.setOrCreate(STORAGE_KEY_HIJRI_OBS_MON_STARTS, observations)
       const override = await PreferencesHelper.getString(STORAGE_KEY_LANGUAGE_OVERRIDE, 'system')
       let lang = 'en'
       if (override === 'system') {
@@ -109,8 +125,8 @@ export class WidgetHelper {
 
   static async readFormIds(): Promise<string[]> {
     try {
-      await PreferencesHelper.reloadFromDisk()
-      const json: string = await PreferencesHelper.getString(STORAGE_KEY_WIDGET_FORM_IDS, '[]')
+      const ctx = PreferencesHelper.getContext() as common.Context
+      const json: string = await PreferencesHelper.getWidgetString(ctx, STORAGE_KEY_WIDGET_FORM_IDS, '[]')
       const parsed: Object = JSON.parse(json)
       if (!Array.isArray(parsed)) {
         return []
@@ -121,3 +137,4 @@ export class WidgetHelper {
     }
   }
 }
+

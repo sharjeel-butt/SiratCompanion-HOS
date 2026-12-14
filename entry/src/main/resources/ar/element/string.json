@@ -3783,6 +3783,62 @@
     {
       "name": "license_section_arabic",
       "value": "نص القرآن العربي"
+    },
+    {
+      "name": "observed_month_starts",
+      "value": "بدايات الأشهر المرصودة"
+    },
+    {
+      "name": "observed_month_starts_desc",
+      "value": "إدارة بدايات الأشهر الرسمية أو اليدوية حسب رؤية الهلال."
+    },
+    {
+      "name": "no_observations",
+      "value": "لا توجد بدايات أشهر مرصودة محفوظة"
+    },
+    {
+      "name": "add_observation",
+      "value": "إضافة رصد"
+    },
+    {
+      "name": "edit_observation",
+      "value": "تعديل الرصد"
+    },
+    {
+      "name": "observed_gregorian_start",
+      "value": "بداية الشهر الميلادية"
+    },
+    {
+      "name": "observation_authority",
+      "value": "الجهة"
+    },
+    {
+      "name": "observation_authority_hint",
+      "value": "مثال: لجنة تحري الهلال المركزية"
+    },
+    {
+      "name": "observation_region",
+      "value": "المنطقة"
+    },
+    {
+      "name": "observation_region_hint",
+      "value": "مثال: PK"
+    },
+    {
+      "name": "observation_confirmed",
+      "value": "إعلان مؤكد"
+    },
+    {
+      "name": "observation_invalid",
+      "value": "أدخل شهرًا وتاريخًا وجهة ومنطقة صالحة"
+    },
+    {
+      "name": "observation_saved",
+      "value": "تم حفظ الرصد"
+    },
+    {
+      "name": "observation_deleted",
+      "value": "تم حذف الرصد"
     }
   ]
 }

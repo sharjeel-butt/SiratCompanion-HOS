@@ -4,6 +4,7 @@ import { Theme, ThemeColors, ThemeMode } from '../core/ui/themes/Theme'
 import { PageTheme } from '../core/ui/PageTheme'
 import { L } from '../i18n/LocalizationHelper'
 import {
+  STORAGE_KEY_ARABIC_FONT,
   STORAGE_KEY_HADITH_TRANSLATION_LANG,
   STORAGE_KEY_LANGUAGE,
   STORAGE_KEY_THEME_MODE
@@ -19,6 +20,7 @@ import { TypographyHelper } from '../core/ui/themes/TypographyHelper'
 @Entry
 @Component
 struct HadithBrowsePage {
+  @StorageLink(STORAGE_KEY_ARABIC_FONT) arabicFont: string = TypographyHelper.FONT_AUTO;
   @StorageLink(STORAGE_KEY_THEME_MODE) @Watch('onThemeModeChanged') themeMode: string = ThemeMode.SYSTEM;
   @StorageLink(STORAGE_KEY_LANGUAGE) @Watch('onLangChanged') appLanguage: string = 'en';
   @StorageLink(STORAGE_KEY_HADITH_TRANSLATION_LANG) @Watch('onLangChanged') hadithTransLang: string = 'default';
@@ -232,7 +234,8 @@ struct HadithBrowsePage {
 
                 Text(hadith.arabic_text)
                   .fontSize(22)
-                  .fontFamily(TypographyHelper.getActiveArabicFont(false))
+                  .fontFamily(this.arabicFont === TypographyHelper.FONT_AUTO ? TypographyHelper.getArabicFont(false) :
+                    this.arabicFont)
                   .fontColor(this.colors.textWhite)
                   .direction(Direction.Rtl)
                   .textAlign(TextAlign.Start)
@@ -283,7 +286,7 @@ struct HadithBrowsePage {
                 router.pushUrl({ url: 'pages/HadithDetailsPage', params: params })
               })
             }
-          }, (h: BilingualHadith) => `browse-${h.id}-${this.appLanguage}`)
+          }, (h: BilingualHadith) => `browse-${h.id}-${this.appLanguage}-${this.arabicFont}`)
 
           // Show Load More only if not searching
           if (!this.isLoading && this.searchQuery.length === 0 && this.hadiths.length > 0) {

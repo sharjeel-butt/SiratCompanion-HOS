@@ -29,6 +29,7 @@ import {
   STORAGE_KEY_HADITH_TRANSLATION_LANG,
   STORAGE_KEY_HIJRI_CALENDAR_TYPE,
   STORAGE_KEY_HIJRI_CALENDAR_VERSION,
+  STORAGE_KEY_HIJRI_OBS_MON_STARTS,
   STORAGE_KEY_HIJRI_OFFSET,
   STORAGE_KEY_LANGUAGE,
   STORAGE_KEY_LANGUAGE_OVERRIDE,
@@ -57,6 +58,7 @@ import {
 } from '../core/common/StorageKeys'
 import { SettingsHelper } from '../settings/SettingsHelper'
 import { DuaService } from '../duas/DuaService'
+import { WidgetHelper } from '../widgets/WidgetHelper'
 
 // ============================================================
 // Public result shapes
@@ -216,7 +218,8 @@ const SETTINGS_SPECS: PrefSpec[] = [{ key: 'calc_method', type: 'string', defaul
   { key: 'dua_bindings', type: 'string', defaultValue: '{}' },
 
   // ---- Custom Calendar Events ----
-  { key: 'custom_events', type: 'string', defaultValue: '[]' },
+  { key: 'custom_events', type: 'string', defaultValue: '[]' }, // ---- Observed Hijri Month Starts ----
+  { key: STORAGE_KEY_HIJRI_OBS_MON_STARTS, type: 'string', defaultValue: '[]' },
 
   // ---- Quran & Prayer Prompts ----
   { key: STORAGE_KEY_ACTIVE_QURAN_SCRIPT, type: 'string', defaultValue: 'indopak' },
@@ -483,10 +486,25 @@ export class UserBackupService {
 
   private static async applyBackup(context: common.UIAbilityContext, backup: BackupFileShape): Promise<void> {
     await UserBackupService.applyStore(context, STORE_SETTINGS, backup.settings, SETTINGS_SPECS)
-
+    await UserBackupService.syncHijriObservations(context, backup.settings[STORAGE_KEY_HIJRI_OBS_MON_STARTS])
     await UserBackupService.applyStore(context, STORE_TASBIH, backup.tasbih, TASBIH_SPECS)
-
     await UserBackupService.applyStore(context, STORE_NOTIFICATIONS, backup.notifications ?? {}, NOTIFICATION_SPECS)
+  }
+
+  private static async syncHijriObservations(context: common.Context, value: BackupValue | undefined): Promise<void> {
+    let json = '[]'
+    if (typeof value === 'string') {
+      try {
+        const parsed = JSON.parse(value) as Object
+        if (Array.isArray(parsed)) {
+          json = value
+        }
+      } catch (err) {
+        AppLogger.warn('UserBackupService', 'Invalid restored Hijri observations; using []')
+      }
+    }
+    await PreferencesHelper.setHijriObservationString(context, STORAGE_KEY_HIJRI_OBS_MON_STARTS, json)
+    AppStorage.setOrCreate(STORAGE_KEY_HIJRI_OBS_MON_STARTS, json)
   }
 
   private static async applyStore(context: common.UIAbilityContext, storeName: string,
@@ -592,7 +610,11 @@ export class UserBackupService {
     await UserBackupService.seedNumber(STORAGE_KEY_HIJRI_OFFSET, 0)
 
     await UserBackupService.seedString(STORAGE_KEY_HIJRI_CALENDAR_TYPE, 'UmmAlQura')
-
+    const observationContext = PreferencesHelper.getContext()
+    const observations = observationContext === null ? '[]' :
+      await PreferencesHelper.getHijriObservationString(observationContext, STORAGE_KEY_HIJRI_OBS_MON_STARTS, '[]')
+    AppStorage.setOrCreate(STORAGE_KEY_HIJRI_OBS_MON_STARTS, observations)
+    UserBackupService.bumpVersion('hijri_observation_version')
     await UserBackupService.seedString(STORAGE_KEY_EVENT_PERSPECTIVE, 'universal')
 
     await UserBackupService.seedBoolean(STORAGE_KEY_AUTO_SHOW_RAMADAN_VIEW, true)
@@ -658,5 +680,3 @@ export class UserBackupService {
     AppStorage.setOrCreate(key, await PreferencesHelper.getBoolean(key, fallback))
   }
 }
-
-

@@ -8,7 +8,11 @@ import { L } from '../i18n/LocalizationHelper'
 import { QuranService } from '../quran/QuranService'
 import { CompleteSurah } from '../quran/QuranSurahModels'
 import { TypographyHelper } from '../core/ui/themes/TypographyHelper'
-import { STORAGE_KEY_LANGUAGE, STORAGE_KEY_QURAN_TRANSLATION_LANG } from '../core/common/StorageKeys'
+import {
+  STORAGE_KEY_ACTIVE_QURAN_SCRIPT,
+  STORAGE_KEY_LANGUAGE,
+  STORAGE_KEY_QURAN_TRANSLATION_LANG
+} from '../core/common/StorageKeys'
 import { NavHelper } from '../core/util/NavHelper'
 
 @Entry
@@ -21,7 +25,7 @@ struct QuranPage {
   @State filteredSurahs: CompleteSurah[] = [];
   @State searchQuery: string = '';
   @State isLoading: boolean = true;
-  private activeScript: string = AppStorage.get<string>('active_quran_script') ?? 'indopak';
+  @StorageLink(STORAGE_KEY_ACTIVE_QURAN_SCRIPT) activeScript: string = 'indopak';
 
   async aboutToAppear() {
     await this.loadData()
@@ -176,7 +180,7 @@ struct QuranPage {
                 }).catch((e: Error) => console.error('Navigation failed', e))
               })
             }
-          }, (surah: CompleteSurah) => `quran-${surah.id}`)
+          }, (surah: CompleteSurah) => `quran-${surah.id}-${this.activeScript}`)
         }.width('100%').layoutWeight(1).padding({ left: 16, right: 16, bottom: 16 })
       }
     }

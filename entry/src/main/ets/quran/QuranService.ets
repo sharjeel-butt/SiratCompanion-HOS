@@ -5,13 +5,14 @@ import { AppLogger } from '../core/app/AppLogger'
 import { RawPaths } from '../core/common/RawPaths'
 import { CompleteSurah, LocalizedRecitationInfo, RawRecitationTask, RecitationTask, Verse } from './QuranSurahModels'
 import { UpcomingCustomEvent } from '../pages/HomePage'
+import { STORAGE_KEY_ACTIVE_QURAN_SCRIPT } from '../core/common/StorageKeys'
 
 export class QuranService {
   private static db: relationalStore.RdbStore | null = null
   private static renderingDb: relationalStore.RdbStore | null = null
   private static cachedSurahs: CompleteSurah[] = []
   private static cachedLang: string = ''
-  private static surahCache: Map<number, CompleteSurah> = new Map()
+  private static surahCache: Map<string, CompleteSurah> = new Map()
 
   // ---- DB open ----
   static async openDatabase(context: common.UIAbilityContext): Promise<boolean> {
@@ -56,34 +57,50 @@ export class QuranService {
     return script === 'indopak' || script === 'indopak_nastaleeq' ? 'indopak_nastaleeq' : 'uthmani'
   }
 
+  private static getActiveRenderingScript(): string {
+    const configured = AppStorage.get<string>(STORAGE_KEY_ACTIVE_QURAN_SCRIPT) ?? 'indopak'
+
+    return QuranService.normalizeRenderingScript(configured)
+  }
+
+  private static getSurahCacheKey(surahId: number, requestedScript: string): string {
+    return `${surahId}:${QuranService.normalizeRenderingScript(requestedScript)}`
+  }
   private static async applyRenderingScript(context: common.UIAbilityContext, surahId: number,
-    verseMap: Map<number, Verse>): Promise<void> {
+    verseMap: Map<number, Verse>, requestedScript: string): Promise<number> {
+    const scriptId = QuranService.normalizeRenderingScript(requestedScript)
     if (!await QuranService.openRenderingDatabase(context) || QuranService.renderingDb === null) {
-      return
+      AppLogger.error('QuranRendering', `Rendering DB unavailable: surah=${surahId} script=${scriptId}`)
+      return 0
     }
-    const configured = AppStorage.get<string>('active_quran_script') ?? 'indopak'
-    const scriptId = QuranService.normalizeRenderingScript(configured)
     let rs: relationalStore.ResultSet | null = null
+    let appliedCount = 0
     try {
       rs = await QuranService.renderingDb.querySql(
         'SELECT ayah_number, text FROM verse_scripts WHERE surah_number = ? AND script_id = ? ORDER BY ayah_number',
         [surahId, scriptId])
       while (rs.goToNextRow()) {
-        const verse = verseMap.get(rs.getLong(0))
+        const ayah = rs.getLong(0)
+        const verse = verseMap.get(ayah)
         const rendered = rs.getString(1) ?? ''
         if (verse !== undefined && rendered.length > 0) {
           verse.arabic = rendered
+          appliedCount++
         }
       }
+      AppLogger.info('QuranRendering',
+        `surah=${surahId} script=${scriptId} applied=${appliedCount} expected=${verseMap.size}`)
+      return appliedCount
     } catch (e) {
-      AppLogger.warn('QuranService', `Rendering lookup failed for ${surahId}/${scriptId}: ${(e as Error).message}`)
+      AppLogger.error('QuranRendering',
+        `Lookup failed: surah=${surahId} script=${scriptId} error=${(e as Error).message}`)
+      return 0
     } finally {
       if (rs !== null) {
         rs.close()
       }
     }
   }
-
   // ---- Metadata-only surah list (fast) ----
   static async loadSurahs(context: common.UIAbilityContext, lang: string): Promise<CompleteSurah[]> {
     if (QuranService.cachedSurahs.length > 0 && QuranService.cachedLang === lang) {
@@ -122,10 +139,14 @@ export class QuranService {
   }
 
   // ---- Single surah with full verses ----
-  static async loadSurah(context: common.UIAbilityContext, surahId: number, lang: string
+  static async loadSurah(context: common.UIAbilityContext, surahId: number, lang: string,
+    requestedScript: string = QuranService.getActiveRenderingScript()
   ): Promise<CompleteSurah | null> {
-    const cached = QuranService.surahCache.get(surahId)
-    if (cached && cached.verses.length > 0) {
+    const scriptId = QuranService.normalizeRenderingScript(requestedScript)
+    const cacheKey = QuranService.getSurahCacheKey(surahId, scriptId)
+    const cached = QuranService.surahCache.get(cacheKey)
+
+    if (cached !== undefined && cached.verses.length > 0) {
       return cached
     }
 
@@ -168,7 +189,12 @@ export class QuranService {
         verseMap.set(ayah, v)
       }
       versesRs.close()
-      await QuranService.applyRenderingScript(context, surahId, verseMap)
+      const appliedCount = await QuranService.applyRenderingScript(context, surahId, verseMap, scriptId)
+      if (appliedCount !== verseMap.size) {
+        AppLogger.error('QuranRendering', `Incomplete rendering data: surah=${surahId} script=${scriptId} ` +
+          `applied=${appliedCount} expected=${verseMap.size}`)
+      }
+
 
       // Translations — skip 'ar' (Arabic lives in verses.arabic)
       const langs: string[] = ['en', 'ur', 'tr', 'bn', 'id', 'zh']
@@ -198,7 +224,7 @@ export class QuranService {
       }
       meta.verses = verses
 
-      QuranService.surahCache.set(surahId, meta)
+      QuranService.surahCache.set(cacheKey, meta)
       return meta
     } catch (e) {
       AppLogger.error('QuranService', `loadSurah(${surahId}) failed: ${(e as Error).message}`)
@@ -331,5 +357,3 @@ export class QuranService {
     return QuranService.cachedSurahs
   }
 }
-
-

@@ -1,7 +1,11 @@
 import { ThemeColors, ThemeMode } from '../core/ui/themes/Theme'
 import { PageTheme } from '../core/ui/PageTheme'
 import { CompleteDua, DuaSource } from '../duas/DuaModels'
-import { STORAGE_KEY_DUA_TRANSLATION_LANG, STORAGE_KEY_LANGUAGE } from '../core/common/StorageKeys'
+import {
+  STORAGE_KEY_ARABIC_FONT,
+  STORAGE_KEY_DUA_TRANSLATION_LANG,
+  STORAGE_KEY_LANGUAGE
+} from '../core/common/StorageKeys'
 import { RawPaths } from '../core/common/RawPaths'
 import { util } from '@kit.ArkTS'
 import { AppLogger } from '../core/app/AppLogger'
@@ -23,6 +27,7 @@ interface CategoryEntry {
 @Component
 struct DuasPage {
   @StorageLink(STORAGE_KEY_DUA_TRANSLATION_LANG) @Watch('onDuaLangChanged') duaTransLang: string = 'default';
+  @StorageLink(STORAGE_KEY_ARABIC_FONT) arabicFont: string = TypographyHelper.FONT_AUTO;
   @StorageLink(STORAGE_KEY_LANGUAGE) @Watch('onLangChanged') appLanguage: string = 'en';
   @State colors: ThemeColors = PageTheme.compute(ThemeMode.LIGHT);
   @State duas: CompleteDua[] = [];
@@ -281,7 +286,8 @@ struct DuasPage {
       // ---- Arabic text — always Arabic metrics ----
       Text(dua.arabic)
         .fontSize(TypographyHelper.getArabicFontSize(26))
-        .fontFamily(TypographyHelper.getFont('ar', false))
+        .fontFamily(
+          this.arabicFont === TypographyHelper.FONT_AUTO ? TypographyHelper.getArabicFont(false) : this.arabicFont)
         .fontColor(this.colors.textWhite)
         .textAlign(TextAlign.Center)
         .lineHeight(TypographyHelper.getArabicLineHeight(42))

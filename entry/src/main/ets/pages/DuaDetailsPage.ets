@@ -4,9 +4,11 @@ import { ThemeColors, ThemeMode } from '../core/ui/themes/Theme'
 import { PageTheme } from '../core/ui/PageTheme'
 import { L } from '../i18n/LocalizationHelper'
 import {
+  STORAGE_KEY_ARABIC_FONT,
   STORAGE_KEY_DUA_TRANSLATION_LANG,
   STORAGE_KEY_LANGUAGE,
-  STORAGE_KEY_THEME_MODE
+  STORAGE_KEY_THEME_MODE,
+  STORAGE_KEY_TRANSLATION_FONT
 } from '../core/common/StorageKeys'
 import { QuranGraphService } from '../quran/QuranGraphService'
 import { DuaService } from '../duas/DuaService'
@@ -22,6 +24,8 @@ struct DuaDetailsPage {
   @StorageLink(STORAGE_KEY_THEME_MODE) @Watch('onThemeModeChanged') themeMode: string = ThemeMode.SYSTEM;
   @StorageLink(STORAGE_KEY_LANGUAGE) @Watch('onLangChanged') appLanguage: string = 'en';
   @StorageLink(STORAGE_KEY_DUA_TRANSLATION_LANG) @Watch('onDuaLangChanged') duaTransLang: string = 'default';
+  @StorageLink(STORAGE_KEY_ARABIC_FONT) arabicFont: string = TypographyHelper.FONT_AUTO;
+  @StorageLink(STORAGE_KEY_TRANSLATION_FONT) translationFont: string = TypographyHelper.FONT_AUTO;
   @State colors: ThemeColors = PageTheme.compute(ThemeMode.LIGHT);
   @State dua: CompleteDua | null = null;
   @State relatedDuas: CompleteDua[] = [];
@@ -117,7 +121,8 @@ struct DuaDetailsPage {
 
               Text(this.dua.arabic)
                 .fontSize(TypographyHelper.getArabicFontSize(28))
-                .fontFamily(TypographyHelper.getFont('ar', false))
+                .fontFamily(this.arabicFont === TypographyHelper.FONT_AUTO ? TypographyHelper.getArabicFont(false) :
+                  this.arabicFont)
                 .fontColor(this.colors.textWhite)
                 .textAlign(TextAlign.Center)
                 .lineHeight(TypographyHelper.getArabicLineHeight(46))

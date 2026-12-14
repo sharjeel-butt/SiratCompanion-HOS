@@ -8,7 +8,12 @@ import { L } from '../i18n/LocalizationHelper'
 import { QuranService } from '../quran/QuranService'
 import { CompleteSurah, Verse } from '../quran/QuranSurahModels'
 import { TypographyHelper } from '../core/ui/themes/TypographyHelper'
-import { STORAGE_KEY_LANGUAGE, STORAGE_KEY_QURAN_TRANSLATION_LANG } from '../core/common/StorageKeys'
+import {
+  STORAGE_KEY_ACTIVE_QURAN_SCRIPT,
+  STORAGE_KEY_LANGUAGE,
+  STORAGE_KEY_QURAN_TRANSLATION_LANG
+} from '../core/common/StorageKeys'
+import { AppLogger } from '../core/app/AppLogger'
 
 type ReadingMode = 'translation' | 'reading' | 'mushaf'
 
@@ -28,7 +33,7 @@ struct SurahDetailsPage {
   @State mushafCurrentPage: number = 1;
   @State currentMushafSurahName: string = '';
   // reader and 'indopak' (JameelNoori Nastaliq) in the surah list.
-  @StorageLink('active_quran_script') activeScript: string = 'indopak';
+  @StorageLink(STORAGE_KEY_ACTIVE_QURAN_SCRIPT) @Watch('onQuranScriptChanged') activeScript: string = 'indopak';
   private allPages: number[] = [];
   private startVerse: number = 1;
   // Aligned with the canonical default used everywhere else in the
@@ -44,6 +49,13 @@ struct SurahDetailsPage {
 
   onLangChanged() {
     this.loadInitialData()
+  }
+
+  onQuranScriptChanged(): void {
+    QuranService.invalidateReaderCache()
+    this.loadInitialData().catch((error: Error) => {
+      AppLogger.error('SurahDetails', `Quran script reload failed: ${error.message}`)
+    })
   }
 
   build() {
@@ -230,7 +242,7 @@ struct SurahDetailsPage {
                 .padding({ top: 4, bottom: 20 })
             }
           }.width('100%')
-        }, (verse: Verse) => `v-${this.surah?.id}-${verse.ayah}`)
+        }, (verse: Verse) => `v-${this.surah?.id}-${verse.ayah}-${this.activeScript}`)
 
         Column().height(40)
       }.width('100%').padding({ left: 20, right: 20 })
@@ -372,7 +384,7 @@ struct SurahDetailsPage {
     // unlike class properties. All subsequent access goes through
     // `loaded`, which is guaranteed non-null after the guard.
     const transLang = this.getQuranTranslationLang()
-    const loaded = await QuranService.loadSurah(ctx, meta.id, transLang)
+    const loaded = await QuranService.loadSurah(ctx, meta.id, transLang, this.activeScript)
 
     this.surah = loaded
 
@@ -425,10 +437,6 @@ struct SurahDetailsPage {
     return text.replace(/[\u0660-\u0669]+$/g, '').replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim()
   }
 
-  private toArabicNumerals(num: number): string {
-    const arabicDigits: string[] = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩']
-    return num.toString().split('').map((d: string): string => arabicDigits[parseInt(d, 10)]).join('')
-  }
 
   private isArabicLanguage(): boolean {
     const normalized = this.appLanguage.trim().toLowerCase().replace('_', '-')
@@ -454,13 +462,19 @@ struct SurahDetailsPage {
     return L.get(key, this.appLanguage)
   }
 
+  private toArabicNumerals(num: number): string {
+    const arabicDigits: string[] = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩']
+    return num.toString().split('').map((digit: string): string => arabicDigits[parseInt(digit, 10)]).join('')
+  }
+
   private withAyahMarker(verse: Verse): string {
     const text = verse.arabic.trim()
-    const number = this.toArabicNumerals(verse.ayah)
 
-    if (this.activeScript === 'uthmani') {
-      return `${text}\u00A0﴿${number}﴾`
+    if (this.activeScript === 'indopak' || this.activeScript === 'indopak_nastaleeq') {
+      return text
     }
+
+    const number = this.toArabicNumerals(verse.ayah)
 
     return `${text}\u00A0\u06DD${number}`
   }

@@ -30,6 +30,8 @@ import { PdfExportHelper } from '../core/util/PdfExportHelper'
 import { EventPerspectiveNotifier } from './EventPerspectiveNotifier'
 import { IslamicEventService } from './IslamicEventService'
 import { NavHelper } from '../core/util/NavHelper'
+import { HijriObservationStore } from './HijriObservationStore'
+import { HijriMonthStartOverride } from './HijriObservationModels'
 
 // Interface for PDF Export
 export interface CalendarExportDay {
@@ -79,6 +81,18 @@ export struct HijriCalendarPage {
   @State formGregYear: string = '2026';
   @State formNotify: boolean = true;
   @State formRecurrence: RecurrenceType = RecurrenceType.NONE;
+  @StorageLink('hijri_observation_version') @Watch('onObservationVersionChanged') observationVersion: number = 0;
+  @State observations: HijriMonthStartOverride[] = [];
+  @State showObservationSheet: boolean = false;
+  @State observationEditing: boolean = false;
+  @State observationYear: string = '1448';
+  @State observationMonth: string = '1';
+  @State observationGregYear: string = '2026';
+  @State observationGregMonth: string = '1';
+  @State observationGregDay: string = '1';
+  @State observationAuthority: string = '';
+  @State observationRegion: string = '';
+  @State observationConfirmed: boolean = true;
   private systemDarkListener: mediaquery.MediaQueryListener | null = null;
 
   // ============================================================
@@ -92,6 +106,7 @@ export struct HijriCalendarPage {
 
     // Load events asynchronously before rebuilding the grid
     this.customEvents = await CustomEventStorage.load()
+    this.observations = HijriObservationStore.getAll()
 
     // Apply any pending navigation target.
     //
@@ -132,6 +147,7 @@ export struct HijriCalendarPage {
   onPageShow(): void {
     this.currentLanguage = this.appLanguage
     this.colors = PageTheme.compute(this.themeMode)
+    this.observations = HijriObservationStore.getAll()
 
     const targetYear = AppStorage.get<number>('nav_target_hijri_year')
     const targetMonth = AppStorage.get<number>('nav_target_hijri_month')
@@ -165,6 +181,7 @@ export struct HijriCalendarPage {
               this.MonthHeader()
               this.WeekdayRow()
               this.Grid()
+              this.ObservationManager()
               this.EventsList()
               this.CustomEventsList()
               Column().height(140)
@@ -582,6 +599,188 @@ export struct HijriCalendarPage {
     }
   }
 
+  @Builder
+  ObservationManager() {
+    Column() {
+      Row({ space: 8 }) {
+        Image($r('app.media.ic_nav_calendar')).width(16).height(16).fillColor(this.colors.accentGold)
+        Text(this.tr('observed_month_starts'))
+          .fontSize(12)
+          .fontColor(this.colors.accentGold)
+          .fontWeight(FontWeight.Bold)
+          .letterSpacing(1.5)
+          .layoutWeight(1)
+          .textAlign(TextAlign.Start)
+        Button(this.tr('add'))
+          .fontSize(12)
+          .fontColor(this.colors.textOnAccent)
+          .backgroundColor(this.colors.accentGold)
+          .height(34)
+          .borderRadius(17)
+          .onClick(() => this.openNewObservation())
+      }.width('100%').padding({ bottom: 12 }).alignItems(VerticalAlign.Center)
+
+      Text(this.tr('observed_month_starts_desc'))
+        .fontSize(11)
+        .fontColor(this.colors.textMuted)
+        .width('100%')
+        .textAlign(TextAlign.Start)
+        .margin({ bottom: 10 })
+      if (this.getObservationsForViewingYear().length === 0) {
+        Text(this.tr('no_observations'))
+          .fontSize(13)
+          .fontColor(this.colors.textMuted)
+          .width('100%')
+          .textAlign(TextAlign.Center)
+          .padding({ top: 12, bottom: 12 })
+      } else {
+        ForEach(this.getObservationsForViewingYear(), (item: HijriMonthStartOverride) => {
+          Row({ space: 8 }) {
+            Column() {
+              Text(this.observationTitle(item))
+                .fontSize(14)
+                .fontWeight(FontWeight.Bold)
+                .fontColor(this.colors.textWhite)
+                .width('100%')
+                .textAlign(TextAlign.Start)
+              Text(`${item.gregorianStart} · ${item.authority} · ${item.region}`)
+                .fontSize(10)
+                .fontColor(this.colors.textMuted)
+                .width('100%')
+                .textAlign(TextAlign.Start)
+                .maxLines(2)
+                .textOverflow({ overflow: TextOverflow.Ellipsis })
+                .margin({ top: 3 })
+            }.layoutWeight(1).alignItems(HorizontalAlign.Start)
+
+            Row() {
+              Image($r('app.media.ic_edit')).width(16).height(16).fillColor(this.colors.accentGold)
+            }.width(32).height(32).justifyContent(FlexAlign.Center).onClick(() => this.openEditObservation(item))
+
+            Row() {
+              Image($r('app.media.ic_delete')).width(16).height(16).fillColor(this.colors.statusExpress)
+            }.width(32).height(32).justifyContent(FlexAlign.Center).onClick(() => this.deleteObservation(item))
+          }
+          .width('100%')
+          .padding(10)
+          .backgroundColor(this.colors.tintSubtle)
+          .borderRadius(8)
+          .margin({ bottom: 4 })
+        }, (item: HijriMonthStartOverride) => `obs-${item.hijriYear}-${item.hijriMonth}-${item.gregorianStart}`)
+      }
+    }
+    .width('100%')
+    .padding(16)
+    .backgroundColor(this.colors.cardDark)
+    .borderRadius(Theme.radiusMedium)
+    .border({ width: 1, color: this.colors.borderSoft })
+    .margin({ top: 16 })
+    .alignItems(HorizontalAlign.Start)
+    .bindSheet($$this.showObservationSheet, this.ObservationSheet(), {
+      height: SheetSize.FIT_CONTENT,
+      dragBar: true,
+      backgroundColor: this.colors.cardDark,
+      onDisappear: () => {
+        this.showObservationSheet = false
+      }
+    })
+  }
+
+  @Builder
+  ObservationSheet() {
+    Column() {
+      Text(this.observationEditing ? this.tr('edit_observation') : this.tr('add_observation'))
+        .fontSize(20)
+        .fontWeight(FontWeight.Bold)
+        .fontColor(this.colors.textWhite)
+        .width('100%')
+        .textAlign(TextAlign.Start)
+        .padding({
+          left: 20,
+          right: 20,
+          top: 20,
+          bottom: 16
+        })
+      Divider().color(this.colors.borderSoft).width('90%')
+      Scroll() {
+        Column({ space: 14 }) {
+          Row({ space: 10 }) {
+            this.DateInput(this.tr('year'), this.observationYear, (v) => this.observationYear = v)
+            this.DateInput(this.tr('month'), this.observationMonth, (v) => this.observationMonth = v)
+          }.width('100%')
+
+          Column({ space: 8 }) {
+            Text(this.tr('observed_gregorian_start'))
+              .fontSize(12)
+              .fontColor(this.colors.textMuted)
+              .width('100%')
+              .textAlign(TextAlign.Start)
+            Row({ space: 10 }) {
+              this.DateInput(this.tr('year'), this.observationGregYear, (v) => this.observationGregYear = v)
+              this.DateInput(this.tr('month'), this.observationGregMonth, (v) => this.observationGregMonth = v)
+              this.DateInput(this.tr('day'), this.observationGregDay, (v) => this.observationGregDay = v)
+            }.width('100%')
+          }.width('100%')
+
+          this.ObservationTextInput(this.tr('observation_authority'), this.observationAuthority,
+            this.tr('observation_authority_hint'), (v) => this.observationAuthority = v)
+          this.ObservationTextInput(this.tr('observation_region'), this.observationRegion,
+            this.tr('observation_region_hint'), (v) => this.observationRegion = v)
+          Row() {
+            Text(this.tr('observation_confirmed'))
+              .fontSize(14)
+              .fontColor(this.colors.textWhite)
+              .layoutWeight(1)
+              .textAlign(TextAlign.Start)
+            Toggle({ type: ToggleType.Switch, isOn: this.observationConfirmed })
+              .selectedColor(this.colors.accentGold)
+              .onChange((v: boolean) => this.observationConfirmed = v)
+          }.width('100%').padding(12).backgroundColor(this.colors.tintSubtle).borderRadius(10)
+        }.width('100%').padding(20)
+      }.width('100%').scrollBar(BarState.Auto)
+
+      Row({ space: 12 }) {
+        Button(this.tr('cancel'))
+          .layoutWeight(1)
+          .height(48)
+          .backgroundColor(this.colors.tintSoft)
+          .fontColor(this.colors.textWhite)
+          .borderRadius(12)
+          .onClick(() => this.showObservationSheet = false)
+        Button(this.tr('save'))
+          .layoutWeight(1)
+          .height(48)
+          .backgroundColor(this.colors.accentGold)
+          .fontColor(this.colors.textOnAccent)
+          .borderRadius(12)
+          .onClick(() => this.saveObservation())
+      }
+      .width('100%')
+      .padding({
+        left: 20,
+        right: 20,
+        top: 12,
+        bottom: 24
+      })
+    }.width('100%').backgroundColor(this.colors.cardDark).borderRadius({ topLeft: 24, topRight: 24 })
+  }
+
+  @Builder
+  ObservationTextInput(label: string, value: string, placeholder: string, onChange: (v: string) => void) {
+    Column({ space: 6 }) {
+      Text(label).fontSize(12).fontColor(this.colors.textMuted).width('100%').textAlign(TextAlign.Start)
+      TextInput({ text: value, placeholder })
+        .onChange(onChange)
+        .fontSize(14)
+        .fontColor(this.colors.textWhite)
+        .placeholderColor(this.colors.placeholder)
+        .caretColor(this.colors.accentGold)
+        .backgroundColor(this.colors.tintSoft)
+        .borderRadius(10)
+        .padding(12)
+        .border({ width: 1, color: this.colors.borderSoft })
+    }.width('100%')
+  }
   @Builder
   AddEventSheet() {
     Column() { // 1. Drag Bar
@@ -1140,6 +1339,7 @@ export struct HijriCalendarPage {
   }
 
   private onAppForegrounded(): void {
+    this.observations = HijriObservationStore.getAll()
     const today = new Date()
     const h: HijriDate = HijriCalendarHelper.getHijriDate(today, this.offsetDays)
     if (h.year !== this.viewingHijriYear || h.month !== this.viewingHijriMonth) {
@@ -1553,6 +1753,98 @@ export struct HijriCalendarPage {
     return `${ev.hijriDay}`
   }
 
+  private onObservationVersionChanged(): void {
+    this.observations = HijriObservationStore.getAll()
+    this.jumpToToday()
+  }
+
+  private getObservationsForViewingYear(): HijriMonthStartOverride[] {
+    return this.observations.filter(
+      (item: HijriMonthStartOverride): boolean => item.hijriYear === this.viewingHijriYear)
+  }
+
+  private observationTitle(item: HijriMonthStartOverride): string {
+    const names = this.trArray('hijri_months')
+    return `${names[item.hijriMonth - 1] ?? item.hijriMonth} ${item.hijriYear}`
+  }
+
+  private openNewObservation(): void {
+    const h = HijriCalendarHelper.getHijriDate(new Date(), this.offsetDays)
+    this.observationEditing = false
+    this.observationYear = h.year.toString()
+    this.observationMonth = h.month.toString()
+    const today = new Date()
+    this.observationGregYear = today.getFullYear().toString()
+    this.observationGregMonth = (today.getMonth() + 1).toString()
+    this.observationGregDay = today.getDate().toString()
+    this.observationAuthority = ''
+    this.observationRegion = ''
+    this.observationConfirmed = true
+    this.showObservationSheet = true
+  }
+
+  private openEditObservation(item: HijriMonthStartOverride): void {
+    this.observationEditing = true
+    this.observationYear = item.hijriYear.toString()
+    this.observationMonth = item.hijriMonth.toString()
+    const dateParts = item.gregorianStart.split('-')
+    this.observationGregYear = dateParts.length === 3 ? dateParts[0] : ''
+    this.observationGregMonth = dateParts.length === 3 ? `${parseInt(dateParts[1], 10)}` : ''
+    this.observationGregDay = dateParts.length === 3 ? `${parseInt(dateParts[2], 10)}` : ''
+    this.observationAuthority = item.authority
+    this.observationRegion = item.region
+    this.observationConfirmed = item.status === 'confirmed'
+    this.showObservationSheet = true
+  }
+
+  private saveObservation(): void {
+    const year = parseInt(this.observationYear, 10)
+    const month = parseInt(this.observationMonth, 10)
+    const gregYear = parseInt(this.observationGregYear, 10)
+    const gregMonth = parseInt(this.observationGregMonth, 10)
+    const gregDay = parseInt(this.observationGregDay, 10)
+    const gregorianStart = this.isoDateParts(gregYear, gregMonth, gregDay)
+    if (isNaN(year) || year <= 0 || isNaN(month) || month < 1 || month > 12 || gregorianStart.length === 0 ||
+      this.observationAuthority.trim().length === 0 || this.observationRegion.trim().length === 0) {
+      promptAction.showToast({ message: this.tr('observation_invalid') })
+      return
+    }
+    HijriObservationStore.save({
+      hijriYear: year,
+      hijriMonth: month,
+      gregorianStart: gregorianStart,
+      authority: this.observationAuthority.trim(),
+      region: this.observationRegion.trim(),
+      announcedAt: Date.now(),
+      status: this.observationConfirmed ? 'confirmed' : 'manual'
+    })
+    this.showObservationSheet = false
+    this.observations = HijriObservationStore.getAll()
+    this.jumpToToday()
+    CustomEventNotifier.reschedule(this.customEvents, this.offsetDays)
+    promptAction.showToast({ message: this.tr('observation_saved') })
+  }
+
+  private deleteObservation(item: HijriMonthStartOverride): void {
+    HijriObservationStore.remove(item.hijriYear, item.hijriMonth)
+    this.observations = HijriObservationStore.getAll()
+    this.jumpToToday()
+    CustomEventNotifier.reschedule(this.customEvents, this.offsetDays)
+    promptAction.showToast({ message: this.tr('observation_deleted') })
+  }
+
+  private isoDateParts(year: number, month: number, day: number): string {
+    if (isNaN(year) || isNaN(month) || isNaN(day)) {
+      return ''
+    }
+    const date = new Date(year, month - 1, day)
+    if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) {
+      return ''
+    }
+    const mm = `${month}`.padStart(2, '0')
+    const dd = `${day}`.padStart(2, '0')
+    return `${year}-${mm}-${dd}`
+  }
   private sourceLabel(src: IslamicEventSource): string {
     return SourceParser.getLabel(src, this.currentLanguage)
   }

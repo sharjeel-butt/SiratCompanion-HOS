@@ -4,6 +4,7 @@ import { Theme, ThemeColors, ThemeMode } from '../core/ui/themes/Theme'
 import { PageTheme } from '../core/ui/PageTheme'
 import { L } from '../i18n/LocalizationHelper'
 import {
+  STORAGE_KEY_ARABIC_FONT,
   STORAGE_KEY_HADITH_TRANSLATION_LANG,
   STORAGE_KEY_LANGUAGE,
   STORAGE_KEY_THEME_MODE
@@ -20,6 +21,7 @@ import { TypographyHelper } from '../core/ui/themes/TypographyHelper'
 @Entry
 @Component
 struct HadithHomePage {
+  @StorageLink(STORAGE_KEY_ARABIC_FONT) arabicFont: string = TypographyHelper.FONT_AUTO;
   @StorageLink(STORAGE_KEY_THEME_MODE) @Watch('onThemeModeChanged') themeMode: string = ThemeMode.SYSTEM;
   @StorageLink(STORAGE_KEY_HADITH_TRANSLATION_LANG) @Watch('onLangChanged') hadithTransLang: string = 'default';
   @StorageLink(STORAGE_KEY_LANGUAGE) @Watch('onLangChanged') appLanguage: string = 'en';
@@ -183,8 +185,9 @@ struct HadithHomePage {
 
       Text(hadith.arabic_text.length > 0 ? hadith.arabic_text : hadith.translated_text)
         .fontSize(hadith.arabic_text.length > 0 ? 22 : 16)
-        .fontFamily(hadith.arabic_text.length > 0 ? TypographyHelper.getActiveArabicFont(false) :
-          TypographyHelper.getActiveArabicFont(false))
+        .fontFamily(hadith.arabic_text.length > 0 ?
+          this.arabicFont === TypographyHelper.FONT_AUTO ? TypographyHelper.getArabicFont(false) : this.arabicFont :
+          this.arabicFont === TypographyHelper.FONT_AUTO ? TypographyHelper.getArabicFont(false) : this.arabicFont)
         .fontColor(this.colors.textWhite)
         .direction(hadith.arabic_text.length > 0 ? Direction.Rtl : Direction.Ltr)
         .textAlign(TextAlign.Start)
@@ -425,7 +428,7 @@ struct HadithHomePage {
 
                 router.pushUrl({ url: 'pages/HadithDetailsPage', params: params })
               })
-            }, (h: BilingualHadith) => `hadith-${h.id}-${this.appLanguage}`)
+            }, (h: BilingualHadith) => `hadith-${h.id}-${this.appLanguage}-${this.arabicFont}`)
 
           ListItem() {
             Column().height(40)

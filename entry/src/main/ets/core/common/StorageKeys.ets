@@ -261,4 +261,6 @@ export const STORAGE_KEY_QURAN_BEST_STREAK = 'quran_best_streak'
 
 export const STORAGE_KEY_QURAN_LAST_STREAK_DAY = 'quran_last_streak_day'
 
+export const STORAGE_KEY_HIJRI_OBS_MON_STARTS = 'hijri_observed_month_starts'
+
 

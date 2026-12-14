@@ -10,6 +10,9 @@ import {
   WidgetHelper
 } from '../widgets/WidgetHelper'
 import {
+  STORAGE_KEY_HIJRI_CALENDAR_TYPE,
+  STORAGE_KEY_HIJRI_OBS_MON_STARTS,
+  STORAGE_KEY_HIJRI_OFFSET,
   STORAGE_KEY_LANGUAGE,
   STORAGE_KEY_LANGUAGE_OVERRIDE,
   STORAGE_KEY_TIME_FORMAT
@@ -24,6 +27,8 @@ const FORM_NAME_KEY = 'ohos.extra.param.key.form_name' // NEW
 const FORM_ID_KEYS: string[] = ['ohos.extra.param.key.form_id', 'ohos.extra.param.key.form_identity']
 
 const TAG = 'EntryFormAbility'
+const WIDGET_PAYLOAD_PREFIX = 'widget_payload_'
+const NEXT_REFRESH_MINUTES = 15
 
 export default class EntryFormAbility extends FormExtensionAbility {
   private static async doAsyncRefresh(ctx: common.Context, formId: string, dimension: string,
@@ -71,13 +76,28 @@ export default class EntryFormAbility extends FormExtensionAbility {
         AppLogger.warn(TAG, `primeStateMap failed: ${(e as Error).message}`)
       }
 
+      await PreferencesHelper.reloadFromDisk()
       const savedOverride: string = await PreferencesHelper.getString(STORAGE_KEY_LANGUAGE_OVERRIDE, 'system')
       const savedLang: string = await PreferencesHelper.getString(STORAGE_KEY_LANGUAGE, 'en')
       const savedFormat: string = await PreferencesHelper.getString(STORAGE_KEY_TIME_FORMAT, 'System')
+      const savedHijriOffset: number = await PreferencesHelper.getNumber(STORAGE_KEY_HIJRI_OFFSET, 0)
+      const savedHijriType: string = await PreferencesHelper.getString(STORAGE_KEY_HIJRI_CALENDAR_TYPE, 'UmmAlQura')
+      let savedObservations: string =
+        await PreferencesHelper.getHijriObservationString(safeCtx, STORAGE_KEY_HIJRI_OBS_MON_STARTS, '')
+      if (savedObservations.length === 0) {
+        savedObservations = await PreferencesHelper.getString(STORAGE_KEY_HIJRI_OBS_MON_STARTS, '[]')
+        if (savedObservations !== '[]') {
+          await PreferencesHelper.setHijriObservationString(safeCtx, STORAGE_KEY_HIJRI_OBS_MON_STARTS,
+            savedObservations)
+        }
+      }
 
       AppStorage.setOrCreate(STORAGE_KEY_LANGUAGE_OVERRIDE, savedOverride)
       AppStorage.setOrCreate(STORAGE_KEY_LANGUAGE, savedLang)
       AppStorage.setOrCreate(STORAGE_KEY_TIME_FORMAT, savedFormat)
+      AppStorage.setOrCreate(STORAGE_KEY_HIJRI_OFFSET, savedHijriOffset)
+      AppStorage.setOrCreate(STORAGE_KEY_HIJRI_CALENDAR_TYPE, savedHijriType)
+      AppStorage.setOrCreate(STORAGE_KEY_HIJRI_OBS_MON_STARTS, savedObservations)
 
       L.init(safeCtx)
       L.applySystemLanguage(savedOverride)
@@ -88,8 +108,9 @@ export default class EntryFormAbility extends FormExtensionAbility {
       }
 
       await EntryFormAbility.addFormId(formId)
-      await PreferencesHelper.setString(STORAGE_KEY_WIDGET_DIM_PREFIX + formId, dimension)
-      await PreferencesHelper.setString(STORAGE_KEY_WIDGET_NAME_PREFIX + formId, formName) // Save name
+      await PreferencesHelper.setWidgetString(safeCtx, STORAGE_KEY_WIDGET_DIM_PREFIX + formId, dimension)
+      await PreferencesHelper.setWidgetString(safeCtx, STORAGE_KEY_WIDGET_NAME_PREFIX + formId, formName)
+      await PreferencesHelper.flushNow()
 
       // RENAMED variable from 'data' to 'widgetData' to prevent collision
       let widgetData: Record<string, Object>
@@ -105,9 +126,13 @@ export default class EntryFormAbility extends FormExtensionAbility {
       } else {
         widgetData = await WidgetDataBuilder.build(dimension, savedLang)
       }
+      widgetData.widgetFormName = formName
+      widgetData.generatedDateKey = EntryFormAbility.todayKey()
 
+      await PreferencesHelper.setWidgetString(safeCtx, WIDGET_PAYLOAD_PREFIX + formId, JSON.stringify(widgetData))
       const fb = WidgetDataBuilder.toFormBindingData(widgetData)
       await formProvider.updateForm(formId, fb)
+      await formProvider.setFormNextRefreshTime(formId, NEXT_REFRESH_MINUTES)
 
       console.info(`[${TAG}] updateForm SUCCESS formId='${formId}' name='${formName}' dim='${dimension}'`)
     } catch (e) {
@@ -179,7 +204,8 @@ export default class EntryFormAbility extends FormExtensionAbility {
       const ids: string[] = await EntryFormAbility.readFormIds()
       if (ids.indexOf(formId) === -1) {
         ids.push(formId)
-        await PreferencesHelper.setString(STORAGE_KEY_WIDGET_FORM_IDS, JSON.stringify(ids))
+        await PreferencesHelper.setWidgetString(PreferencesHelper.getContext() as common.Context,
+          STORAGE_KEY_WIDGET_FORM_IDS, JSON.stringify(ids))
       }
     } catch (e) { /* swallow */
     }
@@ -187,7 +213,8 @@ export default class EntryFormAbility extends FormExtensionAbility {
 
   private static async readFormIds(): Promise<string[]> {
     try {
-      const json: string = await PreferencesHelper.getString(STORAGE_KEY_WIDGET_FORM_IDS, '[]')
+      const json: string = await PreferencesHelper.getWidgetString(PreferencesHelper.getContext() as common.Context,
+        STORAGE_KEY_WIDGET_FORM_IDS, '[]')
       const parsed: Object = JSON.parse(json)
       if (!Array.isArray(parsed)) {
         return []
@@ -198,6 +225,41 @@ export default class EntryFormAbility extends FormExtensionAbility {
     }
   }
 
+  private static todayKey(): string {
+    const now = new Date()
+    return `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`
+  }
+
+  private static formNameFromPersistedPayload(context: common.Context, formId: string): string {
+    const json = PreferencesHelper.getWidgetStringSync(context, WIDGET_PAYLOAD_PREFIX + formId, '')
+    if (json.length === 0) {
+      return ''
+    }
+    try {
+      const parsed = JSON.parse(json) as Record<string, Object>
+      const name = parsed.widgetFormName
+      return typeof name === 'string' ? name as string : ''
+    } catch (e) {
+      return ''
+    }
+  }
+
+  private static persistedPayload(context: common.Context, formId: string, dimension: string): Record<string, Object> {
+    if (formId.length === 0) {
+      return EntryFormAbility.placeholderData(dimension)
+    }
+    const json = PreferencesHelper.getWidgetStringSync(context, WIDGET_PAYLOAD_PREFIX + formId, '')
+    if (json.length === 0) {
+      return EntryFormAbility.placeholderData(dimension)
+    }
+    try {
+      const parsed = JSON.parse(json) as Record<string, Object>
+      parsed.dimension = dimension
+      return parsed
+    } catch (e) {
+      return EntryFormAbility.placeholderData(dimension)
+    }
+  }
   private static placeholderData(dimension: string): Record<string, Object> {
     const savedOverride: string = AppStorage.get<string>(STORAGE_KEY_LANGUAGE_OVERRIDE) ?? 'system'
     return WidgetDataBuilder.errorData(dimension, '', savedOverride)
@@ -230,8 +292,8 @@ export default class EntryFormAbility extends FormExtensionAbility {
       }, d)
     }
 
-    const placeholderData: Record<string, Object> = EntryFormAbility.placeholderData(dimension)
-    return WidgetDataBuilder.toFormBindingData(placeholderData)
+    const initialData: Record<string, Object> = EntryFormAbility.persistedPayload(ctx, formId, dimension)
+    return WidgetDataBuilder.toFormBindingData(initialData)
   }
 
   onUpdateForm(formId: string): void {
@@ -242,17 +304,43 @@ export default class EntryFormAbility extends FormExtensionAbility {
     L.applySystemLanguage(savedOverride)
 
     PreferencesHelper.init(ctx).then(async (): Promise<void> => {
-      const dim: string = await PreferencesHelper.getString(STORAGE_KEY_WIDGET_DIM_PREFIX + formId,
+      const dim: string = await PreferencesHelper.getWidgetString(ctx, STORAGE_KEY_WIDGET_DIM_PREFIX + formId,
         '2*2') // Read the saved formName from preferences
-      const formName: string =
-        await PreferencesHelper.getString(STORAGE_KEY_WIDGET_NAME_PREFIX + formId, 'prayer_widget')
-
+      let formName: string = await PreferencesHelper.getWidgetString(ctx, STORAGE_KEY_WIDGET_NAME_PREFIX + formId, '')
+      if (formName.length === 0) {
+        formName = EntryFormAbility.formNameFromPersistedPayload(ctx, formId)
+      }
+      if (formName.length === 0) {
+        formName = 'prayer_widget'
+      }
       await EntryFormAbility.doAsyncRefresh(ctx, formId, dim, formName)
     }).catch((e: Error): void => {
       console.error(`[${TAG}] onUpdateForm init failed: ${e.message}`)
     })
   }
 
+  onChangeFormVisibility(newStatus: Record<string, number>): void {
+    const ctx: common.Context = this.context
+    PreferencesHelper.init(ctx).then(async (): Promise<void> => {
+      for (const formId of Object.keys(newStatus)) {
+        if (newStatus[formId] > 0) {
+          const dim: string =
+            await PreferencesHelper.getWidgetString(ctx, STORAGE_KEY_WIDGET_DIM_PREFIX + formId, '2*2')
+          let formName: string =
+            await PreferencesHelper.getWidgetString(ctx, STORAGE_KEY_WIDGET_NAME_PREFIX + formId, '')
+          if (formName.length === 0) {
+            formName = EntryFormAbility.formNameFromPersistedPayload(ctx, formId)
+          }
+          if (formName.length === 0) {
+            formName = 'prayer_widget'
+          }
+          await EntryFormAbility.doAsyncRefresh(ctx, formId, dim, formName)
+        }
+      }
+    }).catch((e: Error): void => {
+      console.error(`[${TAG}] visibility refresh failed: ${e.message}`)
+    })
+  }
   onConfigurationUpdate(newConfig: Configuration): void {
     console.info(`[${TAG}] System config updated, refreshing widgets...`)
     this.reResolveSystemLanguage()

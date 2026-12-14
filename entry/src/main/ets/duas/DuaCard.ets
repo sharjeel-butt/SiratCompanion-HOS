@@ -7,6 +7,7 @@ import { NavHelper } from '../core/util/NavHelper'
 import { promptAction, router } from '@kit.ArkUI'
 import { SourceParser } from '../i18n/SourceParser'
 import { L } from '../i18n/LocalizationHelper'
+import { STORAGE_KEY_ARABIC_FONT, STORAGE_KEY_TRANSLATION_FONT } from '../core/common/StorageKeys'
 
 /**
  * Renders a single Dua for display: optional name header, then
@@ -27,6 +28,10 @@ export struct DuaCard {
   @Prop colors: ThemeColors;
   @Prop currentLanguage: string = 'en';
   @Prop showName: boolean = true;
+  // Make the card reactive to Customize > Arabic font changes.
+  // TypographyHelper reads the same AppStorage key when resolving the family.
+  @StorageLink(STORAGE_KEY_ARABIC_FONT) arabicFont: string = TypographyHelper.FONT_AUTO;
+  @StorageLink(STORAGE_KEY_TRANSLATION_FONT) translationFont: string = TypographyHelper.FONT_AUTO;
 
   build() {
     Column() {
@@ -43,7 +48,7 @@ export struct DuaCard {
       // ---- Arabic ----
       Text(this.dua.arabic)
         .fontSize(TypographyHelper.getArabicFontSize(22))
-        .fontFamily(TypographyHelper.getFont('ar', false))
+        .fontFamily(this.resolveArabicFont())
         .fontColor(this.colors.textWhite)
         .textAlign(TextAlign.Center)
         .lineHeight(TypographyHelper.getArabicLineHeight(38))
@@ -64,7 +69,7 @@ export struct DuaCard {
 
         Text(this.dua.translatedText)
           .fontSize(12)
-          .fontFamily(TypographyHelper.getTranslationFont(this.currentLanguage))
+          .fontFamily(TypographyHelper.resolveTranslationFont(this.translationFont, this.currentLanguage))
           .fontColor(this.colors.textMuted)
           .textAlign(TextAlign.Center)
           .lineHeight(18)
@@ -100,6 +105,11 @@ export struct DuaCard {
     }.width('100%').alignItems(HorizontalAlign.Center)
   }
 
+  private resolveArabicFont(): string { // Reading the linked value here makes this Text node depend on it,
+    // while TypographyHelper remains the single source of font fallbacks.
+    const selectedFont = this.arabicFont
+    return selectedFont.length > 0 ? TypographyHelper.getArabicFont(false) : TypographyHelper.getArabicFont(false)
+  }
   private sourceLabel(src: DuaSource): string {
     return SourceParser.getLabel(src, this.currentLanguage)
   }

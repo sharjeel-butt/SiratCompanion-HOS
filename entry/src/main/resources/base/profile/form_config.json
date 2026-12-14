@@ -16,7 +16,7 @@
       "defaultDimension": "2*2",
       "isDefault": true,
       "updateEnabled": true,
-      "updateDuration": 1,
+      "updateDuration": 0,
       "scheduledUpdateTime": "00:00",
       "formVisibleNotify": true,
       "uiSyntax": "arkts"
@@ -36,7 +36,7 @@
       "defaultDimension": "2*2",
       "isDefault": false,
       "updateEnabled": true,
-      "updateDuration": 1,
+      "updateDuration": 0,
       "scheduledUpdateTime": "00:00",
       "formVisibleNotify": true,
       "uiSyntax": "arkts"
@@ -56,27 +56,7 @@
       "defaultDimension": "2*2",
       "isDefault": false,
       "updateEnabled": true,
-      "updateDuration": 24,
-      "scheduledUpdateTime": "00:00",
-      "formVisibleNotify": true,
-      "uiSyntax": "arkts"
-    },
-    {
-      "name": "adhkar_widget",
-      "description": "$string:widget_adhkar_desc",
-      "src": "./ets/widgets/AdhkarWidget.ets",
-      "window": {
-        "designWidth": 720
-      },
-      "colorMode": "auto",
-      "supportDimensions": [
-        "2*4",
-        "4*4"
-      ],
-      "defaultDimension": "2*4",
-      "isDefault": false,
-      "updateEnabled": true,
-      "updateDuration": 48,
+      "updateDuration": 0,
       "scheduledUpdateTime": "00:00",
       "formVisibleNotify": true,
       "uiSyntax": "arkts"
@@ -96,7 +76,7 @@
       "defaultDimension": "2*2",
       "isDefault": false,
       "updateEnabled": true,
-      "updateDuration": 48,
+      "updateDuration": 0,
       "scheduledUpdateTime": "00:00",
       "formVisibleNotify": true,
       "uiSyntax": "arkts"
@@ -116,7 +96,7 @@
       "defaultDimension": "4*4",
       "isDefault": false,
       "updateEnabled": true,
-      "updateDuration": 1,
+      "updateDuration": 0,
       "scheduledUpdateTime": "00:00",
       "formVisibleNotify": true,
       "uiSyntax": "arkts"

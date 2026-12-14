@@ -31,7 +31,6 @@ export class FontPaths {
   // ============================================================
 
   static readonly NOTO_NASTALIQ_URDU: string = `${FontPaths.BASE}/urdu/NotoNastaliqUrdu-Regular.ttf`
-  static readonly JAMEEL_NOORI: string = `${FontPaths.BASE}/urdu/JameelNooriNastaleeq.ttf`
   // ============================================================
   // ARABIC
   // ============================================================
@@ -45,6 +44,6 @@ export class FontPaths {
   static readonly LPMQ_ISEP_MISBAH: string = `${FontPaths.BASE}/arabic/LPMQ-Regular.ttf`
   static readonly KFGQPC_WARSH: string = `${FontPaths.BASE}/arabic/KFGQPC-Regular.ttf`
   static readonly QPC_HAFS: string = `${FontPaths.BASE}/arabic/QPC-Hafs.ttf`
-  static readonly QURAN_UTHMANI_HAFS: string = 'quran/rendering/uthmani_hafs.ttf'
+  static readonly QURAN_UTHMANI_HAFS: string = 'quran/rendering/uthmani_hafs.otf'
   static readonly QURAN_INDOPAK_NASTALEEQ: string = 'quran/rendering/indopak_nastaleeq.ttf'
 }

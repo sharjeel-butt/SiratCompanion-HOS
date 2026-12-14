@@ -426,6 +426,7 @@ export default class EntryAbility extends UIAbility {
     if (params === undefined) {
       return
     }
+    this.refreshAllWidgetsFromWidgetLaunch()
 
     let hasTarget = false
     const pageRaw = params['targetPage']
@@ -474,6 +475,13 @@ export default class EntryAbility extends UIAbility {
     }
   }
 
+  private refreshAllWidgetsFromWidgetLaunch(): void {
+    PreferencesHelper.init(this.context).then((): Promise<void> => WidgetHelper.refreshAll()).then((): void => {
+      AppLogger.info('EntryAbility', 'All widgets refreshed after widget launch')
+    }).catch((err: Error): void => {
+      AppLogger.warn('EntryAbility', `Widget launch refresh failed: ${err.message}`)
+    })
+  }
   // ============================================================
   // CONFIGURATION UPDATE (OS Language Change)
   // ============================================================
@@ -597,5 +605,3 @@ export default class EntryAbility extends UIAbility {
     }
   }
 }
-
-

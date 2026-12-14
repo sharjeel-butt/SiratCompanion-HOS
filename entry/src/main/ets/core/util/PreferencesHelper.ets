@@ -4,6 +4,8 @@ import { preferences } from '@kit.ArkData'
 import { common } from '@kit.AbilityKit'
 
 const PREF_STORE_NAME = 'sirat_settings'
+const WIDGET_STORE_NAME = 'sirat_widget_state'
+const HIJRI_OBSERVATION_STORE_NAME = 'sirat_hijri_observations'
 
 /**
  * Delay before an automatic flush after the last write, in ms.
@@ -85,6 +87,72 @@ export class PreferencesHelper {
     }
   }
 
+  private static hijriObservationOptions(): preferences.Options {
+    return {
+      name: HIJRI_OBSERVATION_STORE_NAME, storageType: preferences.StorageType.GSKV
+    }
+  }
+
+  static async getHijriObservationString(context: common.Context, key: string, def: string): Promise<string> {
+    try {
+      const store = await preferences.getPreferences(context, PreferencesHelper.hijriObservationOptions())
+      return (await store.get(key, def)) as string
+    } catch (err) {
+      console.error(`[PreferencesHelper] getHijriObservationString(${key}) failed: ${JSON.stringify(err)}`)
+      return def
+    }
+  }
+
+  static async setHijriObservationString(context: common.Context, key: string, value: string): Promise<void> {
+    try {
+      const store = await preferences.getPreferences(context, PreferencesHelper.hijriObservationOptions())
+      await store.put(key, value)
+    } catch (err) {
+      console.error(`[PreferencesHelper] setHijriObservationString(${key}) failed: ${JSON.stringify(err)}`)
+    }
+  }
+
+  static getWidgetStringSync(context: common.Context, key: string, def: string): string {
+    try {
+      const store = preferences.getPreferencesSync(context, { name: WIDGET_STORE_NAME })
+      return store.getSync(key, def) as string
+    } catch (err) {
+      console.error(`[PreferencesHelper] getWidgetStringSync(${key}) failed: ${JSON.stringify(err)}`)
+      return def
+    }
+  }
+
+  static async getWidgetString(context: common.Context, key: string, def: string): Promise<string> {
+    try {
+      await preferences.removePreferencesFromCache(context, WIDGET_STORE_NAME)
+      const store = await preferences.getPreferences(context, WIDGET_STORE_NAME)
+      return (await store.get(key, def)) as string
+    } catch (err) {
+      console.error(`[PreferencesHelper] getWidgetString(${key}) failed: ${JSON.stringify(err)}`)
+      return def
+    }
+  }
+
+  static async setWidgetString(context: common.Context, key: string, value: string): Promise<void> {
+    try {
+      await preferences.removePreferencesFromCache(context, WIDGET_STORE_NAME)
+      const store = await preferences.getPreferences(context, WIDGET_STORE_NAME)
+      await store.put(key, value)
+      await store.flush()
+    } catch (err) {
+      console.error(`[PreferencesHelper] setWidgetString(${key}) failed: ${JSON.stringify(err)}`)
+    }
+  }
+
+  static getStringSync(context: common.Context, key: string, def: string): string {
+    try {
+      const store = preferences.getPreferencesSync(context, { name: PREF_STORE_NAME })
+      return store.getSync(key, def) as string
+    } catch (err) {
+      console.error(`[PreferencesHelper] getStringSync(${key}) failed: ${JSON.stringify(err)}`)
+      return def
+    }
+  }
   static async getString(key: string, def: string): Promise<string> {
     await PreferencesHelper.ensureReady()
     if (!PreferencesHelper.store) {
@@ -226,12 +294,15 @@ export class PreferencesHelper {
    * have written to the same preferences file since our last read.
    */
   static async reloadFromDisk(): Promise<void> {
-    if (!PreferencesHelper.store) {
+    const context = PreferencesHelper.initContext
+    if (context === null) {
       return
     }
     try {
-      await PreferencesHelper.store.getAll()
-    } catch (e) { // swallow
+      await preferences.removePreferencesFromCache(context, PREF_STORE_NAME)
+      PreferencesHelper.store = await preferences.getPreferences(context, PREF_STORE_NAME)
+    } catch (err) {
+      console.error(`[PreferencesHelper] reloadFromDisk failed: ${JSON.stringify(err)}`)
     }
   }
 

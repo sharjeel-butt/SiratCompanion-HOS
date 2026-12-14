@@ -4,9 +4,11 @@ import { ThemeColors, ThemeMode } from '../core/ui/themes/Theme'
 import { PageTheme } from '../core/ui/PageTheme'
 import { L } from '../i18n/LocalizationHelper'
 import {
+  STORAGE_KEY_ARABIC_FONT,
   STORAGE_KEY_HADITH_TRANSLATION_LANG,
   STORAGE_KEY_LANGUAGE,
-  STORAGE_KEY_THEME_MODE
+  STORAGE_KEY_THEME_MODE,
+  STORAGE_KEY_TRANSLATION_FONT
 } from '../core/common/StorageKeys'
 import { BilingualHadith, HadithGrading, Sanad } from '../hadith/HadithModels'
 import { HadithDbHelper } from '../hadith/HadithDbHelper'
@@ -19,6 +21,8 @@ import { TypographyHelper } from '../core/ui/themes/TypographyHelper'
 @Entry
 @Component
 struct HadithDetailsPage {
+  @StorageLink(STORAGE_KEY_ARABIC_FONT) arabicFont: string = TypographyHelper.FONT_AUTO;
+  @StorageLink(STORAGE_KEY_TRANSLATION_FONT) translationFont: string = TypographyHelper.FONT_AUTO;
   @StorageLink(STORAGE_KEY_THEME_MODE) @Watch('onThemeModeChanged') themeMode: string = ThemeMode.SYSTEM;
   @StorageLink(STORAGE_KEY_LANGUAGE) @Watch('onLangChanged') appLanguage: string = 'en';
   @StorageLink(STORAGE_KEY_HADITH_TRANSLATION_LANG) @Watch('onLangChanged') hadithTransLang: string = 'default';
@@ -227,7 +231,7 @@ struct HadithDetailsPage {
               Column() {
                 Text(this.hadith.arabic_text)
                   .fontSize(28)
-                  .fontFamily(TypographyHelper.getActiveArabicFont(false))
+                  .fontFamily(TypographyHelper.resolveArabicFont(this.arabicFont, this.appLanguage))
                   .fontColor(this.colors.textWhite)
                   .lineHeight(50)
                   .textAlign(TextAlign.Start)
@@ -266,7 +270,8 @@ struct HadithDetailsPage {
 
                 Text(this.hadith.translated_text)
                   .fontSize(17)
-                  .fontFamily(TypographyHelper.getTranslationFont(this.appLanguage))
+                  .fontFamily(
+                    TypographyHelper.resolveTranslationFont(this.translationFont, this.getHadithTranslationLang()))
                   .fontColor(this.colors.textWhite)
                   .lineHeight(28)
                   .textAlign(TextAlign.Start)

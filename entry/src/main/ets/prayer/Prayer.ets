@@ -113,6 +113,7 @@ export struct Prayer {
   @StorageLink(STORAGE_KEY_SHOW_MIDNIGHT_SUNPATH) @Watch('onShowMidnightSunpathChanged') showMidnightSunpath: boolean =
     true;
   @StorageLink(STORAGE_KEY_HIJRI_CALENDAR_VERSION) @Watch('onHijriCalendarVersionChanged') calendarVersion: number = 0;
+  @StorageLink('hijri_observation_version') @Watch('onObservationVersionChanged') observationVersion: number = 0;
   @StorageLink(STORAGE_KEY_TAB_REFRESH_TICK) @Watch('onTabRefreshed') tabRefreshTick: number = 0;
   //--- State Variables
   @State colors: ThemeColors = PageTheme.compute(ThemeMode.LIGHT);
@@ -1074,6 +1075,11 @@ export struct Prayer {
   private onShowLastThirdListChanged(): void {
   }
 
+  private onObservationVersionChanged(): void {
+    this.refreshHijriDates()
+    this.upcomingImportantDates = DateHelper.getUpcomingImportantDates(this.hijriOffset)
+  }
+
   private onHijriCalendarVersionChanged(): void {
     this.refreshHijriDates()
     this.upcomingImportantDates = DateHelper.getUpcomingImportantDates(this.hijriOffset)
@@ -1847,3 +1853,5 @@ export struct Prayer {
     return this.getExtraTimeById('lastThird')
   }
 }
+
+

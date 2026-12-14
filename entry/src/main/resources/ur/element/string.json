@@ -3811,6 +3811,62 @@
     {
       "name": "quran_script_regions_uthmani",
       "value": "عرب خطوں، ترکیہ، انڈونیشیا، ملائیشیا اور چین کے لیے تجویز کردہ"
+    },
+    {
+      "name": "observed_month_starts",
+      "value": "مشاہداتی قمری مہینوں کی ابتدا"
+    },
+    {
+      "name": "observed_month_starts_desc",
+      "value": "سرکاری یا دستی رویتِ ہلال کے مطابق مہینے کی ابتدا منظم کریں۔"
+    },
+    {
+      "name": "no_observations",
+      "value": "کوئی مشاہداتی مہینے کی ابتدا محفوظ نہیں"
+    },
+    {
+      "name": "add_observation",
+      "value": "مشاہدہ شامل کریں"
+    },
+    {
+      "name": "edit_observation",
+      "value": "مشاہدہ میں ترمیم کریں"
+    },
+    {
+      "name": "observed_gregorian_start",
+      "value": "گریگورین مہینے کی ابتدا"
+    },
+    {
+      "name": "observation_authority",
+      "value": "ادارہ"
+    },
+    {
+      "name": "observation_authority_hint",
+      "value": "مثلاً مرکزی رویتِ ہلال کمیٹی"
+    },
+    {
+      "name": "observation_region",
+      "value": "خطہ"
+    },
+    {
+      "name": "observation_region_hint",
+      "value": "مثلاً PK"
+    },
+    {
+      "name": "observation_confirmed",
+      "value": "تصدیق شدہ اعلان"
+    },
+    {
+      "name": "observation_invalid",
+      "value": "درست مہینہ، تاریخ، ادارہ اور خطہ درج کریں"
+    },
+    {
+      "name": "observation_saved",
+      "value": "مشاہدہ محفوظ ہوگیا"
+    },
+    {
+      "name": "observation_deleted",
+      "value": "مشاہدہ حذف ہوگیا"
     }
   ]
 }

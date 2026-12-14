@@ -177,6 +177,7 @@ export class SettingsHelper {
   // ============================================================
 
   static async loadAll(): Promise<LoadedSettings> {
+    await SettingsHelper.loadFontPreferences()
     const methodStr = await PreferencesHelper.getString(KEY_METHOD, CalculationMethod.KARACHI)
     const asrNum = await PreferencesHelper.getNumber(KEY_ASR, AsrShadowRule.STANDARD as number)
     const sourceStr = await PreferencesHelper.getString(KEY_SOURCE, CalculationSource.LOCAL)
@@ -1092,6 +1093,21 @@ export class SettingsHelper {
     PreferencesHelper.setString(STORAGE_KEY_DUA_TRANSLATION_LANG, lang)
   }
 
+  static async loadFontPreferences(): Promise<void> {
+    const storedArabicFont = await PreferencesHelper.getString(STORAGE_KEY_ARABIC_FONT, 'auto')
+    const storedTranslationFont = await PreferencesHelper.getString(STORAGE_KEY_TRANSLATION_FONT, 'auto')
+    const arabicFont = storedArabicFont === 'JameelNoori' ? 'NotoNastaliqUrdu' : storedArabicFont
+    const translationFont = storedTranslationFont === 'JameelNoori' ? 'NotoNastaliqUrdu' : storedTranslationFont
+    AppStorage.setOrCreate(STORAGE_KEY_ARABIC_FONT, arabicFont)
+    AppStorage.setOrCreate(STORAGE_KEY_TRANSLATION_FONT, translationFont)
+    if (arabicFont !== storedArabicFont) {
+      PreferencesHelper.setString(STORAGE_KEY_ARABIC_FONT, arabicFont)
+    }
+    if (translationFont !== storedTranslationFont) {
+      PreferencesHelper.setString(STORAGE_KEY_TRANSLATION_FONT, translationFont)
+    }
+  }
+
   static getArabicFont(): string {
     return AppStorage.get<string>(STORAGE_KEY_ARABIC_FONT) ?? 'auto'
   }
@@ -1122,5 +1138,3 @@ export class SettingsHelper {
     AppStorage.setOrCreate('location_version', next)
   }
 }
-
-

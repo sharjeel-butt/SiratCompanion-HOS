@@ -16,6 +16,7 @@ import { CustomEventStorage } from '../hijricalendar/CustomEventStorage'
 import { CustomEventNotifier } from '../hijricalendar/CustomEventNotifier'
 import { GradeThemeHelper } from '../core/ui/themes/GradeThemeHelper'
 import {
+  STORAGE_KEY_ACTIVE_QURAN_SCRIPT,
   STORAGE_KEY_APP_FOREGROUND_TICK,
   STORAGE_KEY_APP_THEME,
   STORAGE_KEY_AUTO_SHOW_RAMADAN_VIEW,
@@ -134,6 +135,7 @@ export struct HomePage {
   @StorageLink(STORAGE_KEY_THEME_MODE) @Watch('onThemeModeChanged') themeMode: string = ThemeMode.SYSTEM;
   @StorageLink(STORAGE_KEY_PRAYER_STATE_VERSION) @Watch('onPrayerStateChanged') prayerStateVersion: number = 0;
   @StorageLink(STORAGE_KEY_HIJRI_CALENDAR_VERSION) @Watch('onHijriCalendarVersionChanged') calendarVersion: number = 0;
+  @StorageLink('hijri_observation_version') @Watch('onObservationVersionChanged') observationVersion: number = 0;
   @StorageLink(STORAGE_KEY_CUSTOM_EVENTS_VERSION) @Watch('onCustomEventsVersionChanged') customEventsVersion: number =
     0;
   @StorageLink(STORAGE_KEY_LOCATION_VERSION) @Watch('onLocationVersionChanged') locationVersion: number = 0;
@@ -156,6 +158,7 @@ export struct HomePage {
   @StorageLink(STORAGE_KEY_RAMADAN_STATE_VERSION) @Watch('onRamadanStateVersionChanged') ramadanStateVersion: number =
     0;
   @StorageLink(STORAGE_KEY_TAB_REFRESH_TICK) @Watch('onTabRefreshed') tabRefreshTick: number = 0;
+  @StorageLink(STORAGE_KEY_ACTIVE_QURAN_SCRIPT) activeQuranScript: string = 'indopak';
   @State colors: ThemeColors = PageTheme.compute(ThemeMode.LIGHT);
   @State currentLocation: string = 'Loading...';
   @State isLoadingLocation: boolean = true;
@@ -738,8 +741,7 @@ export struct HomePage {
 
               Column() {
                 Text(task.surahNameArabic)
-                  .fontSize(20)
-                  .fontFamily(TypographyHelper.getArabicFont(true, this.currentLanguage))
+                  .fontSize(20).fontFamily(TypographyHelper.getQuranFontByScript(this.activeQuranScript))
                   .fontColor(this.colors.accentGold)
                 Image($r('app.media.ic_chevron_right'))
                   .width(14)
@@ -3441,6 +3443,15 @@ export struct HomePage {
     this.refreshDashboard()
   }
 
+  private async onObservationVersionChanged(): Promise<void> {
+    this.refreshHijriDate()
+    this.refreshRamadan()
+    this.upcomingEvents = DateHelper.getUpcomingImportantDates(this.hijriOffset, SettingsHelper.getEventPerspective())
+    await this.reloadCustomEvents()
+    const customEvents = await CustomEventStorage.load()
+    await CustomEventNotifier.reschedule(customEvents, this.hijriOffset)
+  }
+
   private onHijriCalendarVersionChanged(): void {
     this.refreshHijriDate()
     this.refreshRamadan()
@@ -4602,3 +4613,5 @@ export struct HomePage {
     })
   }
 }
+
+

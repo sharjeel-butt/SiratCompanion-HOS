@@ -8,6 +8,7 @@ import { PageTheme } from '../core/ui/PageTheme'
 import {
   STORAGE_KEY_APP_FOREGROUND_TICK,
   STORAGE_KEY_APP_THEME,
+  STORAGE_KEY_ARABIC_FONT,
   STORAGE_KEY_BREAKPOINT,
   STORAGE_KEY_LANGUAGE,
   STORAGE_KEY_THEME_MODE
@@ -55,6 +56,7 @@ type TasbihSheet = 'none' | 'tasbihPicker' | 'dhikrPicker' | 'tasbihEditor' | 'd
 
 @Component
 export struct TasbihPage {
+  @StorageLink(STORAGE_KEY_ARABIC_FONT) arabicFont: string = TypographyHelper.FONT_AUTO;
   @StorageLink(STORAGE_KEY_THEME_MODE) @Watch('onThemeModeChanged') themeMode: string = ThemeMode.SYSTEM;
   @StorageLink(STORAGE_KEY_LANGUAGE) @Watch('onLanguageChanged') appLanguage: string = 'en';
   @StorageLink(STORAGE_KEY_APP_FOREGROUND_TICK) @Watch('onAppForegrounded') appForegroundTick: number = 0;
@@ -239,7 +241,7 @@ export struct TasbihPage {
             if (this.getActiveDhikr() !== null) {
               Text(this.getActiveDhikr()!.arabic)
                 .fontSize(26)
-                .fontFamily(TypographyHelper.getFont(this.currentLanguage, false))
+                .fontFamily(TypographyHelper.resolveArabicFont(this.arabicFont, this.currentLanguage))
                 .letterSpacing(0)
                 .fontColor(this.colors.textWhite)
                 .textAlign(TextAlign.Start)

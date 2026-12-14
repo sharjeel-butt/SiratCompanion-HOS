@@ -51,6 +51,7 @@ import { ThemeService } from '../core/ui/themes/ThemeService'
 import { AppThemeJson } from '../core/ui/themes/ThemeModels'
 import { AppLogger } from '../core/app/AppLogger'
 import { TASBIH_SOUND_OPTIONS } from '../core/common/RawPaths'
+import { QuranService } from '../quran/QuranService'
 
 @Entry
 @Component
@@ -317,6 +318,7 @@ struct CustomizePage {
           this.buildArabicFontItems(), (id: string) => {
             this.arabicFont = id
             SettingsHelper.saveArabicFont(id)
+            WidgetHelper.refreshAllDebounced()
             this.showArabicFontPicker = false
           }, () => {
             this.showArabicFontPicker = false
@@ -345,6 +347,7 @@ struct CustomizePage {
           this.buildTranslationLangItems(this.quranTransLang, true), (id: string) => {
             this.quranTransLang = id
             SettingsHelper.saveQuranTranslationLang(id)
+            QuranService.invalidateReaderCache()
             this.showQuranLangPicker = false
           }, () => {
             this.showQuranLangPicker = false
@@ -1654,8 +1657,10 @@ struct CustomizePage {
     const selected = id === 'uthmani' ? 'uthmani' : 'indopak'
     this.quranScript = selected
     SettingsHelper.saveQuranScript(selected)
+    QuranService.invalidateReaderCache()
     this.showQuranScriptPicker = false
   }
+
   private pickAppTheme(id: string): void {
     this.appTheme = id
     SettingsHelper.saveAppTheme(id)
@@ -1917,5 +1922,3 @@ struct CustomizePage {
     return this.tr(theme?.descKey ?? ThemeService.getDefaultTheme().descKey ?? '')
   }
 }
-
-

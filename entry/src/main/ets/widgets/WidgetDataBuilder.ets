@@ -480,6 +480,8 @@ export class WidgetDataBuilder {
       out.isRtl = L.isRtlLang(lang)
       out.lblHeader = L.get('section_duas', lang)
       out.lblReadMore = L.get('view_all', lang)
+      const selectedArabicFont = SettingsHelper.getArabicFont()
+      out.arabicFont = selectedArabicFont === 'auto' ? 'Amiri' : selectedArabicFont
 
       if (!context) {
         throw new Error('Context missing')
@@ -590,7 +592,11 @@ export class WidgetDataBuilder {
 
       // --- Check if it is currently Ramadan ---
       const ramadanInfo = RamadanHelper.getRamadanInfo(hijriOffset)
-      const isRamadan = ramadanInfo !== null && ramadanInfo.isRamadanNow
+      const shiftedNow = new Date()
+      shiftedNow.setDate(shiftedNow.getDate() + hijriOffset)
+      const observedToday = HijriEngineResolver.current().toHijri(shiftedNow)
+      const isRamadan =
+        observedToday !== null && observedToday.month === 9 && ramadanInfo !== null && ramadanInfo.isRamadanNow
 
       const prevLang = AppStorage.get<string>(STORAGE_KEY_LANGUAGE)
       AppStorage.setOrCreate(STORAGE_KEY_LANGUAGE, lang)
@@ -615,6 +621,11 @@ export class WidgetDataBuilder {
         out.iftar = '--:--'
         out.fajr = '--:--'
         out.targetTime = ''
+        out.isRamadan = false
+        out.contextLabel1 = ''
+        out.contextTime1 = ''
+        out.contextLabel2 = ''
+        out.contextTime2 = ''
         out.lblSahur = L.get('export_sahur', lang)
         out.lblIftar = L.get('export_iftar', lang)
         return out

@@ -3,6 +3,7 @@
 struct AdhkarWidget {
   @LocalStorageProp('dimension') dimension: string = '2*4';
   @LocalStorageProp('arabicText') arabicText: string = 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ';
+  @LocalStorageProp('arabicFont') arabicFont: string = 'Amiri';
   @LocalStorageProp('source') source: string = 'Quran 11:47';
   @LocalStorageProp('error') error: string = '';
   @LocalStorageProp('lblHeader') lblHeader: string = 'DUAS';
@@ -90,7 +91,7 @@ struct AdhkarWidget {
           Column() {
             Text(this.arabicText)
               .fontSize(this.dimension === '4*4' ? '22vp' : '16vp')
-              .fontFamily('AmiriQuran, sans-serif')
+              .fontFamily(this.arabicFont)
               .fontColor('#FFFFFF')
               .lineHeight(this.dimension === '4*4' ? '36vp' : '24vp')
               .textAlign(TextAlign.Center)
